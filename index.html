@@ -555,6 +555,25 @@ html, body {
   border-color: rgba(255,107,107,0.25);
   color: var(--strength);
 }
+.shoe-btn.active-shoe {
+  background: var(--run-bg);
+  border-color: var(--run);
+  color: var(--run);
+  font-weight: 600;
+}
+.shoe-active-banner {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--run-bg);
+  border-radius: 10px;
+  padding: 8px 12px;
+  font-size: 12px;
+  color: var(--run);
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+.shoe-card.is-active { border-color: var(--run); }
 .shoe-add-btn {
   width: 100%;
   padding: 16px;
@@ -1436,11 +1455,9 @@ function startSession() {
 }
 
 function finishSession() {
-  // Stop the timer
   clearInterval(timerInterval);
   timerInterval = null;
 
-  // Mark the session as done (same as tapping the check circle)
   if (activeSessionKey !== undefined) {
     state[activeSessionKey] = true;
     save();
@@ -1449,75 +1466,41 @@ function finishSession() {
     updateGlobal();
   }
 
-  // If this is a run session and there are shoes, offer to log km
+  // Auto-log run km to active shoe silently
   const runKm = (activeSessionWeek !== null && activeSessionDay !== null)
     ? getRunKmFromSession(activeSessionWeek, activeSessionDay)
     : 0;
 
-  if (runKm > 0 && shoes.length > 0) {
-    closeSession();
-    showShoeKmPrompt(runKm);
-    return;
+  if (runKm > 0) {
+    const activeShoe = shoes.find(s => s.active === true);
+    if (activeShoe) {
+      if (!activeShoe.log) activeShoe.log = [];
+      const wi = activeSessionWeek;
+      const di = activeSessionDay;
+      let note = "Run session";
+      if (wi !== null && di !== null) {
+        const d = WEEKS[wi] && WEEKS[wi].days[di];
+        if (d) note = d.session.split(".")[0];
+      }
+      activeShoe.log.push({
+        km: runKm,
+        date: new Date().toLocaleDateString("en-AU", {day:"numeric", month:"short", year:"numeric"}),
+        note: note
+      });
+      saveShoes();
+      renderShoes();
+      // Toast confirmation
+      const toast = document.createElement("div");
+      toast.style.cssText = "position:fixed;bottom:calc(var(--safe-bot) + 90px);left:50%;transform:translateX(-50%);background:var(--accent);color:#0a1628;font-family:var(--font-head);font-size:13px;font-weight:700;padding:10px 20px;border-radius:99px;z-index:500;white-space:nowrap;pointer-events:none;";
+      toast.textContent = `👟 +${runKm} km → ${activeShoe.name}`;
+      document.body.appendChild(toast);
+      setTimeout(() => toast.remove(), 2500);
+    }
   }
 
-  // Close the sheet
   closeSession();
 }
 
-// Prompt to add km to shoe after finishing a run
-function showShoeKmPrompt(km) {
-  const shoeOptions = shoes.map((s, i) =>
-    `<button onclick="logKmToShoe(${i}, ${km})" style="width:100%;text-align:left;padding:14px 16px;border-radius:12px;border:1px solid var(--border2);background:var(--surface2);color:var(--text);font-family:var(--font-mono);font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
-      <span>${s.name}</span>
-      <span style="color:var(--text3);font-size:11px;">${shoeKmTotal(s).toFixed(0)} km so far</span>
-    </button>`
-  ).join("");
-
-  const prompt = document.createElement("div");
-  prompt.id = "shoe-km-prompt";
-  prompt.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:400;display:flex;align-items:flex-end;";
-  prompt.innerHTML = `
-    <div style="background:var(--surface);border-radius:24px 24px 0 0;border:1px solid var(--border2);border-bottom:none;width:100%;padding-bottom:calc(var(--safe-bot) + 20px);">
-      <div style="width:36px;height:4px;background:var(--border2);border-radius:99px;margin:12px auto 0;"></div>
-      <div style="padding:16px 20px 6px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;">
-        <div style="font-family:var(--font-head);font-size:17px;font-weight:700;">Add <span style="color:var(--run);">${km} km</span> to shoes?</div>
-        <button onclick="document.getElementById('shoe-km-prompt').remove()" style="background:none;border:none;color:var(--text2);font-size:20px;cursor:pointer;">&#x2715;</button>
-      </div>
-      <div style="padding:16px 20px 0;">
-        <div style="font-size:12px;color:var(--text3);margin-bottom:12px;">Select which shoes you ran in:</div>
-        ${shoeOptions}
-        <button onclick="document.getElementById('shoe-km-prompt').remove()" style="width:100%;padding:12px;border-radius:12px;border:1px solid var(--border2);background:transparent;color:var(--text3);font-family:var(--font-mono);font-size:13px;cursor:pointer;margin-top:4px;">Skip</button>
-      </div>
-    </div>`;
-  document.body.appendChild(prompt);
-}
-
-function logKmToShoe(shoeIdx, km) {
-  const shoe = shoes[shoeIdx];
-  if (!shoe.log) shoe.log = [];
-  const wi = activeSessionWeek;
-  const di = activeSessionDay;
-  let note = "Run session";
-  if (wi !== null && di !== null) {
-    const d = WEEKS[wi] && WEEKS[wi].days[di];
-    if (d) note = d.session.split(".")[0];
-  }
-  shoe.log.push({
-    km: km,
-    date: new Date().toLocaleDateString("en-AU", {day:"numeric",month:"short",year:"numeric"}),
-    note: note
-  });
-  saveShoes();
-  renderShoes();
-  const prompt = document.getElementById("shoe-km-prompt");
-  if (prompt) prompt.remove();
-  // Brief toast confirmation
-  const toast = document.createElement("div");
-  toast.style.cssText = "position:fixed;bottom:calc(var(--safe-bot) + 90px);left:50%;transform:translateX(-50%);background:var(--accent);color:#0a1628;font-family:var(--font-head);font-size:13px;font-weight:700;padding:10px 20px;border-radius:99px;z-index:500;white-space:nowrap;";
-  toast.textContent = `✓ ${km} km added to ${shoe.name}`;
-  document.body.appendChild(toast);
-  setTimeout(() => toast.remove(), 2500);
-}
 
 let activeSessionWeek = null;
 let activeSessionDay = null;
@@ -1568,12 +1551,14 @@ function renderShoes() {
     const barColor = shoeBarColor(shoe);
     const statusLabels = { ok: "✓ Good condition", warn: "⚠ Replace soon", retire: "✕ Replace now" };
     const statusClasses = { ok: "shoe-status-ok", warn: "shoe-status-warn", retire: "shoe-status-retire" };
+    const isActive = shoe.active === true;
     const photo = shoe.photo
       ? `<img class="shoe-photo" src="${shoe.photo}" alt="${shoe.name}" />`
       : `<div class="shoe-photo-placeholder">👟</div>`;
-    return `<div class="shoe-card ${status}">
+    return `<div class="shoe-card ${status}${isActive ? " is-active" : ""}">
       ${photo}
       <div class="shoe-info">
+        ${isActive ? `<div class="shoe-active-banner">⚡ Active shoe — runs auto-logged here</div>` : ""}
         <span class="shoe-status-badge ${statusClasses[status]}">${statusLabels[status]}</span>
         <div class="shoe-name">${shoe.name}</div>
         ${shoe.brand ? `<div class="shoe-brand">${shoe.brand}</div>` : `<div class="shoe-brand" style="height:4px;"></div>`}
@@ -1586,13 +1571,27 @@ function renderShoes() {
           <div class="shoe-bar-fill" style="width:${pct}%;background:${barColor};"></div>
         </div>
         <div class="shoe-actions">
-          <button class="shoe-btn primary" onclick="openKmLogModal(${i})">📋 Log</button>
-          <button class="shoe-btn" onclick="openShoeModal(${i})">✏️ Edit</button>
+          ${isActive
+            ? `<button class="shoe-btn active-shoe" style="flex:2;" disabled>⚡ Active</button>`
+            : `<button class="shoe-btn primary" style="flex:2;" onclick="setActiveShoe(${i})">Set Active</button>`}
+          <button class="shoe-btn" onclick="openKmLogModal(${i})">📋 Log</button>
+          <button class="shoe-btn" onclick="openShoeModal(${i})">✏️</button>
           <button class="shoe-btn danger" onclick="deleteShoe(${i})">🗑</button>
         </div>
       </div>
     </div>`;
   }).join("");
+}
+
+function setActiveShoe(idx) {
+  shoes.forEach((s, i) => { s.active = (i === idx); });
+  saveShoes();
+  renderShoes();
+  const toast = document.createElement("div");
+  toast.style.cssText = "position:fixed;bottom:calc(var(--safe-bot) + 90px);left:50%;transform:translateX(-50%);background:var(--run);color:#0a1628;font-family:var(--font-head);font-size:13px;font-weight:700;padding:10px 20px;border-radius:99px;z-index:500;white-space:nowrap;pointer-events:none;";
+  toast.textContent = `⚡ ${shoes[idx].name} set as active`;
+  document.body.appendChild(toast);
+  setTimeout(() => toast.remove(), 2200);
 }
 
 // Active shoe index for km log modal
@@ -1744,15 +1743,33 @@ function deleteShoe(idx) {
 // ─── Auto-log run KMs to active shoe when finishing a run session ──────────────
 function getRunKmFromSession(wi, di) {
   const d = WEEKS[wi].days[di];
-  if (!d || !d.types || !d.types.includes("run")) return 0;
-  // Try SESSION_DETAILS first
+  if (!d || !d.types) return 0;
+  const isBrick = d.types.includes("brick");
+  const isRun = d.types.includes("run");
+  if (!isRun && !isBrick) return 0;
+
+  if (isBrick) {
+    // For bricks, extract only the run-off-the-bike km from the session string
+    // e.g. "Run off the bike 3km" or "Run off the bike 5km. Fast for first 2km." → 3, 5
+    const m = d.session.match(/run off the bike\s+(\d+(?:\.\d+)?)\s*km/i);
+    if (m) return parseFloat(m[1]);
+    // Fallback: try SESSION_DETAILS title for "+ Xkm Run"
+    const k = key(wi, di);
+    const detail = SESSION_DETAILS[k];
+    if (detail && detail.title) {
+      const m2 = detail.title.match(/\+\s*(\d+(?:\.\d+)?)\s*km\s*run/i);
+      if (m2) return parseFloat(m2[1]);
+    }
+    return 0;
+  }
+
+  // Pure run session — try SESSION_DETAILS title first, then session string
   const k = key(wi, di);
   const detail = SESSION_DETAILS[k];
   if (detail && detail.title) {
     const m = detail.title.match(/(\d+(?:\.\d+)?)\s*km/i);
     if (m) return parseFloat(m[1]);
   }
-  // Fall back to session string
   const m = d.session.match(/(\d+(?:\.\d+)?)\s*km/i);
   return m ? parseFloat(m[1]) : 0;
 }
