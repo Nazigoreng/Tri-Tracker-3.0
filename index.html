@@ -1,0 +1,1769 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="Tri Tracker"/>
+<meta name="theme-color" content="#0a1628"/>
+<link rel="manifest" href="manifest.json"/>
+<link rel="apple-touch-icon" href="icon-192.svg"/>
+<title>Tri Tracker — Noosa 12-Week Plan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg: #0a1628;
+  --surface: #0f1f3d;
+  --surface2: #152848;
+  --border: rgba(255,255,255,0.08);
+  --border2: rgba(255,255,255,0.14);
+  --text: #f0f4ff;
+  --text2: #8899bb;
+  --text3: #4a5a7a;
+  --accent: #00e5a0;
+  --accent-dim: rgba(0,229,160,0.12);
+  --accent-glow: rgba(0,229,160,0.25);
+  --swim: #3b9eff;
+  --swim-bg: rgba(59,158,255,0.12);
+  --run: #00e5a0;
+  --run-bg: rgba(0,229,160,0.12);
+  --cycle: #ffb340;
+  --cycle-bg: rgba(255,179,64,0.12);
+  --brick: #c084fc;
+  --brick-bg: rgba(192,132,252,0.12);
+  --strength: #ff6b6b;
+  --strength-bg: rgba(255,107,107,0.12);
+  --font-head: 'Syne', sans-serif;
+  --font-mono: 'DM Mono', monospace;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bot: env(safe-area-inset-bottom, 0px);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-mono);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* HEADER */
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(10,22,40,0.92);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+  padding: calc(var(--safe-top) + 14px) 20px 14px;
+}
+.header-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+.app-title {
+  font-family: var(--font-head);
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  color: var(--text);
+}
+.app-title span { color: var(--accent); }
+.global-pct {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--accent);
+  font-weight: 500;
+}
+.progress-track {
+  height: 3px;
+  background: var(--surface2);
+  border-radius: 99px;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent), #3b9eff);
+  border-radius: 99px;
+  transition: width 0.4s cubic-bezier(0.4,0,0.2,1);
+  width: 0%;
+}
+
+/* WEEK TABS */
+.week-tabs-wrap {
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+  padding: 12px 0 12px 20px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.week-tabs-wrap::-webkit-scrollbar { display: none; }
+.week-tabs {
+  display: flex;
+  gap: 6px;
+  width: max-content;
+  padding-right: 20px;
+}
+.wtab {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  padding: 6px 14px;
+  border-radius: 99px;
+  border: 1px solid var(--border2);
+  background: var(--surface);
+  color: var(--text2);
+  cursor: pointer;
+  transition: all 0.18s;
+  white-space: nowrap;
+  user-select: none;
+}
+.wtab:active { transform: scale(0.95); }
+.wtab.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #0a1628;
+  font-weight: 600;
+}
+.wtab.complete {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* WEEK HEADER */
+.week-header {
+  padding: 20px 20px 0;
+}
+.week-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text3);
+  margin-bottom: 4px;
+}
+.week-name {
+  font-family: var(--font-head);
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  margin-bottom: 4px;
+}
+.week-phase {
+  font-size: 13px;
+  color: var(--text2);
+  margin-bottom: 16px;
+}
+.week-stats {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.wstat {
+  flex: 1;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px;
+  text-align: center;
+}
+.wstat-val {
+  font-family: var(--font-head);
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--accent);
+  line-height: 1;
+  margin-bottom: 4px;
+}
+.wstat-lbl {
+  font-size: 11px;
+  color: var(--text3);
+  letter-spacing: 0.04em;
+}
+
+/* DAY CARDS */
+.days-list {
+  padding: 0 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-bottom: calc(var(--safe-bot) + 100px);
+}
+.day-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 16px;
+  transition: border-color 0.2s;
+}
+.day-card.is-rest {
+  opacity: 0.45;
+  border-style: dashed;
+}
+.day-card.is-done {
+  border-color: var(--accent);
+  background: rgba(0,229,160,0.04);
+}
+.day-card.is-race {
+  border-color: var(--cycle);
+  background: rgba(255,179,64,0.06);
+}
+.day-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+.day-name {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text3);
+  margin-bottom: 5px;
+}
+.day-session {
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--text);
+  flex: 1;
+}
+.day-session.rest-text { font-style: italic; color: var(--text2); }
+.check-circle {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1.5px solid var(--border2);
+  background: transparent;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: all 0.2s;
+  margin-top: 2px;
+}
+.check-circle:active { transform: scale(0.88); }
+.check-circle.done {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.check-circle svg { opacity: 0; transition: opacity 0.18s; }
+.check-circle.done svg { opacity: 1; }
+.day-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 4px;
+}
+.badge {
+  font-size: 11px;
+  font-weight: 500;
+  padding: 4px 10px;
+  border-radius: 99px;
+  cursor: pointer;
+  transition: opacity 0.15s;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  user-select: none;
+}
+.badge:active { opacity: 0.7; }
+.badge-swim { background: var(--swim-bg); color: var(--swim); }
+.badge-run { background: var(--run-bg); color: var(--run); }
+.badge-cycle { background: var(--cycle-bg); color: var(--cycle); }
+.badge-brick { background: var(--brick-bg); color: var(--brick); }
+.badge-strength { background: var(--strength-bg); color: var(--strength); }
+.badge-info { font-size: 10px; opacity: 0.65; }
+
+/* BOTTOM NAV */
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 100;
+  background: rgba(10,22,40,0.95);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-top: 1px solid var(--border);
+  padding: 10px 0 calc(var(--safe-bot) + 10px);
+  display: flex;
+  justify-content: space-around;
+}
+.bnav-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  padding: 4px 20px;
+  border-radius: 12px;
+  transition: all 0.15s;
+  background: none;
+  border: none;
+  color: var(--text3);
+}
+.bnav-btn:active { transform: scale(0.9); }
+.bnav-btn.active { color: var(--accent); }
+.bnav-icon { font-size: 20px; line-height: 1; }
+.bnav-label { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.04em; }
+
+/* GUIDE SHEET */
+.sheet-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.6);
+  z-index: 200;
+  display: none;
+  align-items: flex-end;
+}
+.sheet-overlay.open { display: flex; }
+.sheet {
+  background: var(--surface);
+  border-radius: 24px 24px 0 0;
+  border: 1px solid var(--border2);
+  border-bottom: none;
+  width: 100%;
+  max-height: 82vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transform: translateY(100%);
+  transition: transform 0.32s cubic-bezier(0.4,0,0.2,1);
+}
+.sheet-overlay.open .sheet { transform: translateY(0); }
+.sheet-handle {
+  width: 36px;
+  height: 4px;
+  background: var(--border2);
+  border-radius: 99px;
+  margin: 12px auto 0;
+  flex-shrink: 0;
+}
+.sheet-header {
+  padding: 16px 20px 12px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.sheet-title {
+  font-family: var(--font-head);
+  font-size: 18px;
+  font-weight: 700;
+}
+.sheet-body {
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 16px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-bottom: calc(var(--safe-bot) + 24px);
+}
+.guide-section h4 {
+  font-family: var(--font-head);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 6px;
+}
+.guide-section p, .guide-section li {
+  font-size: 13px;
+  color: var(--text2);
+  line-height: 1.65;
+}
+.guide-section ul { padding-left: 1.2rem; display: flex; flex-direction: column; gap: 4px; }
+.set-row {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin-bottom: 6px;
+}
+.set-num {
+  font-family: var(--font-head);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent);
+  margin-bottom: 3px;
+}
+.set-dist { font-size: 12px; color: var(--swim); margin-bottom: 4px; }
+.set-detail { font-size: 11px; color: var(--text2); line-height: 1.55; }
+
+/* STATS PAGE */
+.page { display: none; padding: 20px; padding-bottom: calc(var(--safe-bot) + 100px); }
+.page.active { display: block; }
+.page-title {
+  font-family: var(--font-head);
+  font-size: 24px;
+  font-weight: 800;
+  margin-bottom: 4px;
+}
+.page-sub { font-size: 13px; color: var(--text2); margin-bottom: 24px; }
+.stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 24px; }
+.stat-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 16px;
+}
+.stat-card-val {
+  font-family: var(--font-head);
+  font-size: 32px;
+  font-weight: 800;
+  line-height: 1;
+  margin-bottom: 4px;
+}
+.stat-card-lbl { font-size: 12px; color: var(--text2); }
+.week-progress-list { display: flex; flex-direction: column; gap: 8px; }
+.wpl-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.wpl-label { font-size: 12px; color: var(--text2); width: 44px; flex-shrink: 0; }
+.wpl-track {
+  flex: 1;
+  height: 6px;
+  background: var(--surface2);
+  border-radius: 99px;
+  overflow: hidden;
+}
+.wpl-fill {
+  height: 100%;
+  border-radius: 99px;
+  background: var(--accent);
+  transition: width 0.4s;
+}
+.wpl-count { font-size: 11px; color: var(--text3); width: 32px; text-align: right; flex-shrink: 0; }
+
+/* install banner */
+.install-banner {
+  background: var(--accent-dim);
+  border: 1px solid var(--accent-glow);
+  border-radius: 14px;
+  padding: 14px 16px;
+  margin-bottom: 16px;
+  display: none;
+}
+.install-banner.show { display: block; }
+.install-title { font-family: var(--font-head); font-size: 14px; font-weight: 700; color: var(--accent); margin-bottom: 4px; }
+.install-text { font-size: 12px; color: var(--text2); line-height: 1.6; }
+
+.dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 4px; }
+
+/* SHOES PAGE */
+.shoe-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  overflow: hidden;
+  margin-bottom: 12px;
+  transition: border-color 0.2s;
+}
+.shoe-card.warn { border-color: var(--cycle); }
+.shoe-card.retire { border-color: var(--strength); opacity: 0.75; }
+.shoe-photo {
+  width: 100%;
+  height: 160px;
+  object-fit: cover;
+  display: block;
+  background: var(--surface2);
+}
+.shoe-photo-placeholder {
+  width: 100%;
+  height: 160px;
+  background: var(--surface2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 48px;
+  color: var(--text3);
+}
+.shoe-info { padding: 14px 16px 16px; }
+.shoe-name {
+  font-family: var(--font-head);
+  font-size: 18px;
+  font-weight: 700;
+  margin-bottom: 2px;
+}
+.shoe-brand { font-size: 12px; color: var(--text2); margin-bottom: 14px; }
+.shoe-km-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.shoe-km-val {
+  font-family: var(--font-head);
+  font-size: 34px;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--run);
+}
+.shoe-km-unit { font-size: 13px; color: var(--text2); padding-bottom: 5px; }
+.shoe-km-limit { font-size: 11px; color: var(--text3); padding-bottom: 5px; margin-left: auto; }
+.shoe-bar-track {
+  height: 5px;
+  background: var(--surface2);
+  border-radius: 99px;
+  overflow: hidden;
+  margin-bottom: 14px;
+}
+.shoe-bar-fill {
+  height: 100%;
+  border-radius: 99px;
+  transition: width 0.4s, background 0.3s;
+}
+.shoe-actions {
+  display: flex;
+  gap: 8px;
+}
+.shoe-btn {
+  flex: 1;
+  padding: 9px 0;
+  border-radius: 10px;
+  border: 1px solid var(--border2);
+  background: var(--surface2);
+  color: var(--text2);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.shoe-btn:active { transform: scale(0.95); }
+.shoe-btn.primary {
+  background: var(--accent-dim);
+  border-color: var(--accent-glow);
+  color: var(--accent);
+}
+.shoe-btn.danger {
+  background: rgba(255,107,107,0.1);
+  border-color: rgba(255,107,107,0.25);
+  color: var(--strength);
+}
+.shoe-add-btn {
+  width: 100%;
+  padding: 16px;
+  border-radius: 16px;
+  border: 1.5px dashed var(--border2);
+  background: transparent;
+  color: var(--text2);
+  font-family: var(--font-head);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+.shoe-add-btn:active { transform: scale(0.97); border-color: var(--accent); color: var(--accent); }
+.shoe-status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 500;
+  padding: 3px 9px;
+  border-radius: 99px;
+  margin-bottom: 10px;
+}
+.shoe-status-ok { background: var(--run-bg); color: var(--run); }
+.shoe-status-warn { background: var(--cycle-bg); color: var(--cycle); }
+.shoe-status-retire { background: rgba(255,107,107,0.12); color: var(--strength); }
+
+/* SHOE MODAL */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.7);
+  z-index: 300;
+  display: none;
+  align-items: flex-end;
+  justify-content: center;
+}
+.modal-overlay.open { display: flex; }
+.modal-sheet {
+  background: var(--surface);
+  border-radius: 24px 24px 0 0;
+  border: 1px solid var(--border2);
+  border-bottom: none;
+  width: 100%;
+  max-height: 88vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transform: translateY(100%);
+  transition: transform 0.32s cubic-bezier(0.4,0,0.2,1);
+}
+.modal-overlay.open .modal-sheet { transform: translateY(0); }
+.modal-handle { width: 36px; height: 4px; background: var(--border2); border-radius: 99px; margin: 12px auto 0; flex-shrink: 0; }
+.modal-header {
+  padding: 16px 20px 14px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.modal-title { font-family: var(--font-head); font-size: 18px; font-weight: 700; }
+.modal-body {
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-bottom: calc(var(--safe-bot) + 24px);
+}
+.modal-field label {
+  display: block;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text3);
+  margin-bottom: 6px;
+}
+.modal-field input, .modal-field select {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--border2);
+  background: var(--surface2);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 14px;
+  outline: none;
+  -webkit-appearance: none;
+}
+.modal-field input:focus, .modal-field select:focus { border-color: var(--accent); }
+.photo-upload-area {
+  width: 100%;
+  height: 120px;
+  border-radius: 14px;
+  border: 1.5px dashed var(--border2);
+  background: var(--surface2);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  overflow: hidden;
+  position: relative;
+  transition: border-color 0.15s;
+}
+.photo-upload-area:active { border-color: var(--accent); }
+.photo-upload-area img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.photo-upload-area span { font-size: 12px; color: var(--text2); position: relative; z-index: 1; }
+.photo-upload-area .upload-icon { font-size: 26px; position: relative; z-index: 1; }
+.photo-upload-area.has-photo span,
+.photo-upload-area.has-photo .upload-icon { display: none; }
+.modal-save-btn {
+  width: 100%;
+  padding: 15px;
+  border-radius: 14px;
+  border: none;
+  background: var(--accent);
+  color: #0a1628;
+  font-family: var(--font-head);
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  margin-top: 4px;
+  transition: opacity 0.15s;
+}
+.modal-save-btn:active { opacity: 0.85; }
+.km-log-list { display: flex; flex-direction: column; gap: 6px; margin-top: 4px; }
+.km-log-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--surface2);
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 13px;
+}
+.km-log-date { color: var(--text3); font-size: 11px; }
+.km-log-val { color: var(--run); font-family: var(--font-head); font-weight: 700; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="app-header">
+  <div class="header-top">
+    <div class="app-title">Tri<span>Track</span></div>
+    <div style="display:flex;flex-direction:column;align-items:flex-end;gap:2px;">
+      <div class="global-pct" id="global-pct">0%</div>
+      <div id="live-clock" style="font-family:var(--font-mono);font-size:11px;color:var(--text3);letter-spacing:0.04em;"></div>
+    </div>
+  </div>
+  <div class="progress-track"><div class="progress-fill" id="global-bar"></div></div>
+</div>
+
+<!-- MAIN CONTENT -->
+<div id="page-train" class="page active">
+  <!-- Week tabs -->
+  <div class="week-tabs-wrap">
+    <div class="week-tabs" id="week-tabs"></div>
+  </div>
+
+  <!-- Week content -->
+  <div class="week-header">
+    <div class="week-label" id="wk-label">Week 1</div>
+    <div class="week-name" id="wk-name"></div>
+    <div class="week-phase" id="wk-phase"></div>
+    <div class="week-stats">
+      <div class="wstat"><div class="wstat-val" id="wstat-done">0</div><div class="wstat-lbl">DONE</div></div>
+      <div class="wstat"><div class="wstat-val" id="wstat-left">0</div><div class="wstat-lbl">LEFT</div></div>
+      <div class="wstat"><div class="wstat-val" id="wstat-pct">0%</div><div class="wstat-lbl">WEEK</div></div>
+    </div>
+  </div>
+  <div class="days-list" id="days-list"></div>
+</div>
+
+<!-- SHOES PAGE -->
+<div id="page-shoes" class="page">
+  <div class="page-title">👟 Shoes</div>
+  <div class="page-sub">Track mileage & plan replacements</div>
+  <button class="shoe-add-btn" onclick="openShoeModal()">
+    <span style="font-size:18px;">＋</span> Add Shoes
+  </button>
+  <div id="shoes-list"></div>
+</div>
+
+<div id="page-stats" class="page">
+  <div class="page-title">Stats</div>
+  <div class="page-sub">Your 12-week overview</div>
+
+  <div class="install-banner" id="install-banner">
+    <div class="install-title">Add to Home Screen</div>
+    <div class="install-text">In Safari tap <strong style="color:var(--text)">Share →</strong> then <strong style="color:var(--text)">"Add to Home Screen"</strong> to install TriTrack as an app. It'll work offline too!</div>
+  </div>
+
+  <div class="stat-grid">
+    <div class="stat-card"><div class="stat-card-val" id="s-done" style="color:var(--accent)">0</div><div class="stat-card-lbl">Sessions done</div></div>
+    <div class="stat-card"><div class="stat-card-val" id="s-total" style="color:var(--text2)">0</div><div class="stat-card-lbl">Total sessions</div></div>
+    <div class="stat-card"><div class="stat-card-val" id="s-weeks" style="color:var(--cycle)">0</div><div class="stat-card-lbl">Weeks started</div></div>
+    <div class="stat-card"><div class="stat-card-val" id="s-streak" style="color:var(--brick)">0</div><div class="stat-card-lbl">Weeks complete</div></div>
+  </div>
+
+  <div style="font-family:var(--font-head);font-size:14px;font-weight:700;margin-bottom:12px;color:var(--text2);letter-spacing:0.04em;">WEEKLY BREAKDOWN</div>
+  <div class="week-progress-list" id="week-progress-list"></div>
+</div>
+
+<!-- BOTTOM NAV -->
+<div class="bottom-nav">
+  <button class="bnav-btn active" id="nav-train" onclick="showPage('train')">
+    <div class="bnav-icon">📋</div>
+    <div class="bnav-label">PLAN</div>
+  </button>
+  <button class="bnav-btn" id="nav-shoes" onclick="showPage('shoes')">
+    <div class="bnav-icon">👟</div>
+    <div class="bnav-label">SHOES</div>
+  </button>
+  <button class="bnav-btn" id="nav-stats" onclick="showPage('stats')">
+    <div class="bnav-icon">📊</div>
+    <div class="bnav-label">STATS</div>
+  </button>
+</div>
+
+<!-- GUIDE BOTTOM SHEET -->
+<div class="sheet-overlay" id="sheet-overlay" onclick="closeSheetOnOverlay(event)">
+  <div class="sheet" id="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-header">
+      <div class="sheet-title" id="sheet-title"></div>
+    </div>
+    <div class="sheet-body" id="sheet-body"></div>
+  </div>
+</div>
+
+<!-- SESSION DETAIL BOTTOM SHEET -->
+<div class="sheet-overlay" id="session-overlay" onclick="closeSessionOnOverlay(event)">
+  <div class="sheet" id="session-sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-header" style="justify-content:space-between;">
+      <div class="sheet-title" id="session-title"></div>
+      <button onclick="closeSession()" style="background:none;border:none;color:var(--text2);font-size:20px;cursor:pointer;padding:0 4px;line-height:1;">&#x2715;</button>
+    </div>
+    <div class="sheet-body" id="session-body"></div>
+    <div id="session-footer" style="padding:16px 20px;padding-bottom:calc(var(--safe-bot) + 20px);border-top:1px solid var(--border);flex-shrink:0;">
+      <div id="timer-display" style="display:none;text-align:center;margin-bottom:14px;">
+        <div id="timer-label" style="font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:var(--text3);margin-bottom:6px;">Time Elapsed</div>
+        <div id="timer-count" style="font-family:var(--font-head);font-size:44px;font-weight:800;color:var(--accent);letter-spacing:-1px;line-height:1;">00:00</div>
+        <div id="timer-target" style="font-size:12px;color:var(--text2);margin-top:4px;"></div>
+      </div>
+      <button id="btn-start" onclick="startSession()" style="width:100%;padding:15px;border-radius:14px;border:none;background:var(--accent);color:#0a1628;font-family:var(--font-head);font-size:16px;font-weight:700;cursor:pointer;letter-spacing:0.02em;transition:opacity 0.15s;">&#9654; START SESSION</button>
+      <button id="btn-finish" onclick="finishSession()" style="display:none;width:100%;padding:15px;border-radius:14px;border:none;background:var(--surface2);color:var(--accent);border:1.5px solid var(--accent);font-family:var(--font-head);font-size:16px;font-weight:700;cursor:pointer;letter-spacing:0.02em;margin-top:10px;transition:opacity 0.15s;">&#10003; FINISH SESSION</button>
+    </div>
+  </div>
+</div>
+
+<!-- SHOE ADD/EDIT MODAL -->
+<div class="modal-overlay" id="shoe-modal" onclick="closeShoeModalOnOverlay(event)">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-header">
+      <div class="modal-title" id="shoe-modal-title">Add Shoes</div>
+      <button onclick="closeShoeModal()" style="background:none;border:none;color:var(--text2);font-size:20px;cursor:pointer;padding:0 4px;line-height:1;">&#x2715;</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-field">
+        <label>Photo</label>
+        <div class="photo-upload-area" id="shoe-photo-area" onclick="document.getElementById('shoe-photo-input').click()">
+          <div class="upload-icon">📷</div>
+          <span>Tap to add photo</span>
+          <img id="shoe-photo-preview" src="" style="display:none;" />
+        </div>
+        <input type="file" id="shoe-photo-input" accept="image/*" style="display:none;" onchange="handleShoePhoto(event)" />
+      </div>
+      <div class="modal-field">
+        <label>Shoe Name *</label>
+        <input type="text" id="shoe-name-input" placeholder="e.g. Nike Pegasus 41" maxlength="60" />
+      </div>
+      <div class="modal-field">
+        <label>Brand / Model Notes</label>
+        <input type="text" id="shoe-brand-input" placeholder="e.g. Daily trainer — cushioned" maxlength="80" />
+      </div>
+      <div class="modal-field">
+        <label>Starting KM (existing mileage)</label>
+        <input type="number" id="shoe-startKm-input" placeholder="0" min="0" max="5000" />
+      </div>
+      <div class="modal-field">
+        <label>Replace at (km)</label>
+        <select id="shoe-limit-input">
+          <option value="500">500 km</option>
+          <option value="600">600 km</option>
+          <option value="700" selected>700 km</option>
+          <option value="800">800 km</option>
+          <option value="1000">1000 km</option>
+        </select>
+      </div>
+      <input type="hidden" id="shoe-edit-id" value="" />
+      <input type="hidden" id="shoe-photo-data" value="" />
+      <button class="modal-save-btn" onclick="saveShoeTapped()">Save Shoes</button>
+    </div>
+  </div>
+</div>
+
+<!-- SHOE KM LOG MODAL -->
+<div class="modal-overlay" id="shoe-kmlog-modal" onclick="closeKmLogModalOnOverlay(event)">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-header">
+      <div class="modal-title" id="kmlog-shoe-name">Mileage Log</div>
+      <button onclick="closeKmLogModal()" style="background:none;border:none;color:var(--text2);font-size:20px;cursor:pointer;padding:0 4px;line-height:1;">&#x2715;</button>
+    </div>
+    <div class="modal-body">
+      <div style="background:var(--surface2);border-radius:14px;padding:16px;display:flex;align-items:center;gap:16px;">
+        <div>
+          <div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:4px;">Total</div>
+          <div id="kmlog-total" style="font-family:var(--font-head);font-size:36px;font-weight:800;color:var(--run);line-height:1;">0</div>
+          <div style="font-size:11px;color:var(--text2);margin-top:2px;">km logged</div>
+        </div>
+        <div style="flex:1;"></div>
+        <div>
+          <div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:4px;">Remaining</div>
+          <div id="kmlog-remaining" style="font-family:var(--font-head);font-size:28px;font-weight:800;color:var(--text2);line-height:1;">0</div>
+          <div style="font-size:11px;color:var(--text2);margin-top:2px;">km to replace</div>
+        </div>
+      </div>
+      <div style="font-family:var(--font-head);font-size:13px;font-weight:700;color:var(--text2);letter-spacing:0.04em;margin-top:4px;">ADD KM MANUALLY</div>
+      <div style="display:flex;gap:8px;">
+        <input type="number" id="manual-km-input" placeholder="km run" min="0.1" max="200" step="0.1"
+          style="flex:1;padding:12px 14px;border-radius:12px;border:1px solid var(--border2);background:var(--surface2);color:var(--text);font-family:var(--font-mono);font-size:14px;outline:none;" />
+        <button onclick="addManualKm()" style="padding:12px 18px;border-radius:12px;border:none;background:var(--accent);color:#0a1628;font-family:var(--font-head);font-size:14px;font-weight:700;cursor:pointer;">Add</button>
+      </div>
+      <div style="font-family:var(--font-head);font-size:13px;font-weight:700;color:var(--text2);letter-spacing:0.04em;">RUN HISTORY</div>
+      <div id="kmlog-list" class="km-log-list"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const PHASES = ["Building base","Building volume","Building volume","Recovery week","Race-specific sessions","Race-specific sessions","Race-specific sessions","Recovery week","Peak volume","Peak volume","Taper","Race week — taper"];
+const WEEK_NAMES = ["Week One","Week Two","Week Three","Week Four","Week Five","Week Six","Week Seven","Week Eight","Week Nine","Week Ten","Week Eleven","Week Twelve"];
+
+const WEEKS = [
+  {week:1,days:[
+    {day:"Monday",session:"Rest Day",types:[],rest:true},
+    {day:"Tuesday",session:"Ride 50mins. Aerobic pace.",types:["cycle"]},
+    {day:"Wednesday",session:"Pool swim 35mins or 1400m. Set 3.",types:["swim"],sets:[3]},
+    {day:"Thursday",session:"Run 5km. Tempo pace.",types:["run"]},
+    {day:"Friday",session:"Pool swim 30mins or 1200m. Set 2.",types:["swim"],sets:[2]},
+    {day:"Saturday",session:"Endurance Run 8km. Aerobic pace.",types:["run"]},
+    {day:"Sunday",session:"Endurance Ride 60mins. 5 x 1min Pick Ups @ 1min spin.",types:["cycle"]},
+  ]},
+  {week:2,days:[
+    {day:"Monday",session:"Rest Day",types:[],rest:true},
+    {day:"Tuesday",session:"Ride 60mins. 5 x 1min Pick Ups @ 1min spin.",types:["cycle"]},
+    {day:"Wednesday",session:"Pool swim 45mins or 1800m. Set 6.",types:["swim"],sets:[6]},
+    {day:"Thursday",session:"Run 6km. Aerobic with 4 x 40sec Pick Ups.",types:["run"]},
+    {day:"Friday",session:"Pool swim 40mins or 1600m. Set 5.",types:["swim"],sets:[5]},
+    {day:"Saturday",session:"Brick Session. Endurance Ride 90mins. Run off the bike 2km.",types:["brick"]},
+    {day:"Sunday",session:"Endurance Run 9km. Aerobic pace.",types:["run"]},
+  ]},
+  {week:3,days:[
+    {day:"Monday",session:"Rest Day",types:[],rest:true},
+    {day:"Tuesday",session:"Ride 60mins. Aerobic pace.",types:["cycle"]},
+    {day:"Wednesday",session:"Pool swim 50mins or 2000m. Set 8.",types:["swim"],sets:[8]},
+    {day:"Thursday",session:"Run 6km. Tempo pace.",types:["run"]},
+    {day:"Friday",session:"Pool Swim / Bike 45mins or 1800m. Set 7.",types:["swim","cycle"],sets:[7]},
+    {day:"Saturday",session:"Brick Session. Endurance Ride 90mins. Run off the bike 2km.",types:["brick"]},
+    {day:"Sunday",session:"Endurance Ride 70mins. 5 x 1min Pick Ups @ 1min spin.",types:["cycle"]},
+  ]},
+  {week:4,days:[
+    {day:"Monday",session:"Rest Day",types:[],rest:true},
+    {day:"Tuesday",session:"Ride 50mins. Aerobic pace.",types:["cycle"]},
+    {day:"Wednesday",session:"Pool swim 40mins or 1600m. Set 4.",types:["swim"],sets:[4]},
+    {day:"Thursday",session:"Run 6km. Aerobic pace.",types:["run"]},
+    {day:"Friday",session:"Pool swim 35mins or 1400m. Set 3.",types:["swim"],sets:[3]},
+    {day:"Saturday",session:"Endurance Run 7km. Aerobic pace.",types:["run"]},
+    {day:"Sunday",session:"Endurance Ride 60mins. Aerobic pace.",types:["cycle"]},
+  ]},
+  {week:5,days:[
+    {day:"Monday",session:"Rest Day",types:[],rest:true},
+    {day:"Tuesday",session:"Ride 60mins. 5 x 2min Hill Repeats @ 1min spin.",types:["cycle"]},
+    {day:"Wednesday",session:"Pool swim 50mins or 2000m. Set 8.",types:["swim"],sets:[8]},
+    {day:"Thursday",session:"Run 6km. Tempo pace.",types:["run"]},
+    {day:"Friday",session:"Pool Swim / Bike 45mins or 1800m. Set 7.",types:["swim","cycle"],sets:[7]},
+    {day:"Saturday",session:"Brick Session. Endurance Ride 90mins. Run off the bike 3km.",types:["brick"]},
+    {day:"Sunday",session:"Endurance Ride 80mins. Aerobic pace.",types:["cycle"]},
+  ]},
+  {week:6,days:[
+    {day:"Monday",session:"Rest Day",types:[],rest:true},
+    {day:"Tuesday",session:"Ride 60mins. 5 x 2min Hill Repeats @ 1min spin.",types:["cycle"]},
+    {day:"Wednesday",session:"Pool swim 50mins or 2000m. Set 8.",types:["swim"],sets:[8]},
+    {day:"Thursday",session:"Run 6km. Aerobic with 4 x 40sec Pick Ups.",types:["run"]},
+    {day:"Friday",session:"Pool Swim / Bike 45mins or 1800m. Set 6.",types:["swim","cycle"],sets:[6]},
+    {day:"Saturday",session:"Brick Session. Endurance Ride 100mins. Run off the bike 3km.",types:["brick"]},
+    {day:"Sunday",session:"Endurance Ride 90mins. Aerobic pace.",types:["cycle"]},
+  ]},
+  {week:7,days:[
+    {day:"Monday",session:"Rest Day",types:[],rest:true},
+    {day:"Tuesday",session:"Ride - Hills. 70mins. 3 x 3min Hill Repeats @ 1min spin.",types:["cycle"]},
+    {day:"Wednesday",session:"Pool swim 50mins or 2200m. Set 9.",types:["swim"],sets:[9]},
+    {day:"Thursday",session:"Run 9km. Aerobic with 4 x 50sec Pick Ups.",types:["run"]},
+    {day:"Friday",session:"Brick Session. Endurance Ride 60mins. Run off the bike 4km. Fast for first 1km.",types:["brick"]},
+    {day:"Saturday",session:"Race Practice Ride 120mins. Aerobic pace.",types:["cycle"]},
+    {day:"Sunday",session:"Open Water Swim 45mins or 1800m. Endurance Run 10km.",types:["swim","run"],sets:[7]},
+  ]},
+  {week:8,days:[
+    {day:"Monday",session:"Rest Day",types:[],rest:true},
+    {day:"Tuesday",session:"Ride 50mins. 5 x 1min Pick Ups @ 1min spin.",types:["cycle"]},
+    {day:"Wednesday",session:"Pool swim + Strength Training. 50mins or 2200m. Set 9.",types:["swim","strength"],sets:[9]},
+    {day:"Thursday",session:"Run 7km. Aerobic pace.",types:["run"]},
+    {day:"Friday",session:"Brick Session. Endurance Ride 60mins. Run off the bike 4km.",types:["brick"]},
+    {day:"Saturday",session:"Race Practice Ride 120mins. Aerobic pace.",types:["cycle"]},
+    {day:"Sunday",session:"Open Water Swim 40mins or 1500m. Endurance Run 7km.",types:["swim","run"],sets:[6]},
+  ]},
+  {week:9,days:[
+    {day:"Monday",session:"Rest Day",types:[],rest:true},
+    {day:"Tuesday",session:"Brick Session. Endurance Ride 60mins. Run off the bike 3km.",types:["brick"]},
+    {day:"Wednesday",session:"Pool swim 60mins or 2400m. Set 10.",types:["swim"],sets:[10]},
+    {day:"Thursday",session:"Run 9km. Aerobic with 6 x 40sec Pick Ups.",types:["run"]},
+    {day:"Friday",session:"Ride - Hills. 60mins. 3 x 3min Hill Repeats @ 1min spin.",types:["cycle"]},
+    {day:"Saturday",session:"Race Practice Ride 120mins. Aerobic pace.",types:["cycle"]},
+    {day:"Sunday",session:"Open Water Swim 40mins or 1500m. Endurance Run 10km.",types:["swim","run"],sets:[6]},
+  ]},
+  {week:10,days:[
+    {day:"Monday",session:"Rest Day",types:[],rest:true},
+    {day:"Tuesday",session:"Run 8km. Tempo pace.",types:["run"]},
+    {day:"Wednesday",session:"Pool swim 50mins or 2200m. Set 9.",types:["swim"],sets:[9]},
+    {day:"Thursday",session:"Ride - Hills. 90mins. 5 x 2min Hill Repeats @ 1min spin.",types:["cycle"]},
+    {day:"Friday",session:"Endurance Run 12km. Race pace for last 5km.",types:["run"]},
+    {day:"Saturday",session:"Brick Session. Endurance Ride 90mins. Run off the bike 5km. Fast for first 2km.",types:["brick"]},
+    {day:"Sunday",session:"Open Water Swim 50mins or 2000m.",types:["swim"],sets:[8]},
+  ]},
+  {week:11,days:[
+    {day:"Monday",session:"Rest Day",types:[],rest:true},
+    {day:"Tuesday",session:"Run 7km. Aerobic with 4 x 50sec Pick Ups.",types:["run"]},
+    {day:"Wednesday",session:"Pool swim 45mins or 1800m. Set 7.",types:["swim"],sets:[7]},
+    {day:"Thursday",session:"Ride 70mins. 4 x 1min Pick Ups @ 1min spin.",types:["cycle"]},
+    {day:"Friday",session:"Endurance Run 9km.",types:["run"]},
+    {day:"Saturday",session:"Brick Session. Endurance Ride 80mins. Run off the bike 3km.",types:["brick"]},
+    {day:"Sunday",session:"Open Water Swim 35mins or 1400m.",types:["swim"],sets:[3]},
+  ]},
+  {week:12,days:[
+    {day:"Monday",session:"Rest Day",types:[],rest:true},
+    {day:"Tuesday",session:"Run 8km. Tempo pace.",types:["run"]},
+    {day:"Wednesday",session:"Pool swim 50mins or 1800m. Set 7.",types:["swim"],sets:[7]},
+    {day:"Thursday",session:"Ride 45mins. On course if possible.",types:["cycle"]},
+    {day:"Friday",session:"Easy swim — optional. Open water or pool.",types:["swim"]},
+    {day:"Saturday",session:"Rest or gentle exercise.",types:[],rest:true},
+    {day:"Sunday",session:"Race Day! Noosa Triathlon 🏁",types:[],race:true},
+  ]},
+];
+
+const SWIM_SETS = {
+  1:{dist:"1000m",detail:"200m WU → 4×50m drills @20s → 4×100m @20s → 200m CD"},
+  2:{dist:"1200m",detail:"200m WU → 6×50m drills @20s → 5×100m @20s → 200m CD"},
+  3:{dist:"1400m",detail:"300m WU → 6×50m drills @20s → 6×100m @20s → 200m CD"},
+  4:{dist:"1600m",detail:"200m WU → 6×50m drills @15s → 3×(100m @20s + 200m @20s) → 200m CD"},
+  5:{dist:"1600m",detail:"200m WU → 6×50m drills @10s → 6×(100m @10s + 50m @10s) → 200m CD"},
+  6:{dist:"1800m",detail:"200m WU → 4×50m drills @10s → 3×(100m @10s + 200m @30s) → 1×300m → 200m CD"},
+  7:{dist:"1800m",detail:"200m WU → 4×50m drills @15s → 6×(50m FAST @15s + 100m @20s) → 1×200m → 300m CD"},
+  8:{dist:"2000m",detail:"200m WU → 4×50m drills @15s → 4×(50m @10s + 100m @15s) → 2×200m @20s → 1×400m → 200m CD"},
+  9:{dist:"2200m",detail:"200m WU → 4×50m drills @10s → 2×(50m FAST + 100m @15s) → 3×100m FAST @15s → 1×800m → 4×50m drills → 200m CD"},
+  10:{dist:"2400m",detail:"200m WU → 4×50m drills @10s → 2×200m @15s → 1×800m → 5×100m @15s → 300m CD"},
+};
+
+const GUIDES = {
+  swim:{title:"Swimming Guide",color:"var(--swim)",sections:[
+    {h:"How a pool session works",p:"Each session has a warm-up (WU), drills, a main set, and cool-down (CD). Effort: WU = 5/10, drills = 6–7/10, main set = 8/10, FAST sections = 9.5/10. If you finish early, add more WU/CD. If short on time, trim the main set — always keep WU and CD."},
+    {h:"Drill 1 — Catch Up",p:"Using a pull buoy, swim freestyle and let the returning arm's thumb meet the opposite thumb stretched out front before switching. This encourages glide and slows the stroke. Do as much as possible for 50m, then freestyle the rest."},
+    {h:"Drill 2 — Fingertip Drag / High Elbows",p:"As your arm exits the water, keep your elbow high and pointed skyward, letting fingertips skim the water surface as the arm swings forward. Also called Finger Trail. You can use a pull buoy or flippers with either drill."},
+    {h:"Open water swims",p:"From week 7 onward, open water swims appear. If you can't access open water weekly, arrange at least 1–2 sessions before race day. Race day should never be your first open water experience."},
+    {h:"All 10 swim sets",sets:true},
+  ]},
+  cycle:{title:"Cycling Guide",color:"var(--cycle)",sections:[
+    {h:"Endurance / aerobic rides",p:"The majority of your riding. Effort 6/10 — you should be able to hold a full conversation. A specific duration is always given."},
+    {h:"Pick Ups (PU)",p:"Increase effort ~15% above aerobic pace, to around 8/10. Inserted mid-ride after warm-up. After each PU, spin easy (little resistance) for 1 minute to recover."},
+    {h:"Hill Repeats",p:"Build cycling power. Can be done indoors or outdoors. Climb for the specified time at 9/10 effort, cadence ~75 rpm — it should feel like a grind. Spin back down to recover, then repeat."},
+    {h:"Race Practice Rides",p:"Should be done outdoors on a hilly course. The Noosa Olympic course has a steep 2km climb 10km in — these hill sessions prepare you for exactly that."},
+    {h:"Reading a ride session",p:'Example: "60mins at 20mins, 5 x 2min Hill Repeats @ 1min spin" — ride 20 mins aerobic, then do 2 min hill repeat + 1 min spin, repeat 5 times (15 mins), then ride easy for the remaining 25 mins.'},
+  ]},
+  run:{title:"Running Guide",color:"var(--run)",sections:[
+    {h:"Endurance / aerobic run",p:"Easy running — full conversation possible, should feel easy. Effort 5–6/10. Goal is adaptation so you can keep building volume."},
+    {h:"Tempo pace",p:"Faster than aerobic, but short sentences still possible. Effort 7/10. Builds lactate threshold and race pace fitness."},
+    {h:"Run with Pick Ups",p:"Done in the last 5–10 mins of an aerobic session. Short, fast strides with high leg turnover — stand tall, short steps. Walk or slow jog between repeats to bring heart rate down. Effort 8/10, not a full sprint."},
+  ]},
+  brick:{title:"Brick Session Guide",color:"var(--brick)",sections:[
+    {h:"What is a brick session?",p:"A key triathlon training tool — also called a transition session. You ride for the specified duration, then immediately transition to a run."},
+    {h:"Why do them?",p:"The switch from cycling to running feels uncomfortable at first as your legs adjust. The more you practice, the easier race day becomes."},
+    {h:"Fast-start runs",p:"Some brick sessions note 'fast for first 1–2km'. This simulates race conditions. Practice this — don't hold back."},
+    {h:"Transition tips",p:"Keep gear organised and laid out in advance. Practice: dismount → rack bike → change shoes → run. Every second counts in a race transition."},
+  ]},
+  strength:{title:"Strength Guide",color:"var(--strength)",sections:[
+    {h:"When it appears",p:"Strength training is paired with your pool swim in Week 8 — an active recovery week. Goal is to maintain muscle function without heavy training load."},
+    {h:"What to focus on",p:"Core stability, hip strength, and shoulder stability are most valuable for triathletes. Planks, glute bridges, single-leg squats, and band pull-aparts complement your triathlon training."},
+    {h:"Keep it light",p:"During training weeks, strength should be moderate — not a max gym day. Leave enough in the tank for your key swim, ride, and run sessions."},
+  ]},
+};
+
+let state = {};
+try { state = JSON.parse(localStorage.getItem("tritrack_v3")||"{}"); } catch(e) {}
+let currentWeek = 0;
+
+function save() { try { localStorage.setItem("tritrack_v3", JSON.stringify(state)); } catch(e) {} }
+function key(w,d) { return `w${w}d${d}`; }
+function sessionsDone(wi) { return WEEKS[wi].days.filter((d,i)=>!d.rest&&!d.race&&state[key(wi,i)]).length; }
+function sessionsTotal(wi) { return WEEKS[wi].days.filter(d=>!d.rest&&!d.race).length; }
+
+function globalStats() {
+  let done=0,total=0;
+  WEEKS.forEach((_,i)=>{ done+=sessionsDone(i); total+=sessionsTotal(i); });
+  return {done,total};
+}
+
+function updateGlobal() {
+  const {done,total} = globalStats();
+  const pct = total>0?Math.round(done/total*100):0;
+  document.getElementById("global-bar").style.width = pct+"%";
+  document.getElementById("global-pct").textContent = pct+"%";
+}
+
+function renderTabs() {
+  const el = document.getElementById("week-tabs");
+  el.innerHTML = WEEKS.map((w,i) => {
+    const done = sessionsDone(i), total = sessionsTotal(i);
+    const complete = done===total&&total>0;
+    const active = i===currentWeek;
+    return `<button class="wtab${active?" active":""}${complete&&!active?" complete":""}" onclick="switchWeek(${i})">W${w.week}${complete?" ✓":""}</button>`;
+  }).join("");
+  // scroll active tab into view
+  setTimeout(()=>{
+    const activeTab = el.querySelectorAll(".wtab")[currentWeek];
+    if (activeTab) activeTab.scrollIntoView({behavior:"smooth",block:"nearest",inline:"center"});
+  },50);
+}
+
+function renderWeek(wi) {
+  const w = WEEKS[wi];
+  const done = sessionsDone(wi), total = sessionsTotal(wi);
+  const pct = total>0?Math.round(done/total*100):0;
+  document.getElementById("wk-label").textContent = `Week ${w.week} of 12`;
+  document.getElementById("wk-name").textContent = WEEK_NAMES[wi];
+  document.getElementById("wk-phase").textContent = PHASES[wi];
+  document.getElementById("wstat-done").textContent = done;
+  document.getElementById("wstat-left").textContent = total-done;
+  document.getElementById("wstat-pct").textContent = pct+"%";
+
+  const badges = {swim:"Swim",run:"Run",cycle:"Cycle",brick:"Brick",strength:"Strength"};
+  document.getElementById("days-list").innerHTML = w.days.map((d,di)=>{
+    const k = key(wi,di);
+    const checked = state[k]||false;
+    if (d.rest) return `<div class="day-card is-rest"><div class="day-name">${d.day}</div><div class="day-session rest-text">${d.session}</div></div>`;
+    if (d.race) return `<div class="day-card is-race"><div class="day-name">${d.day}</div><div class="day-session" style="font-family:var(--font-head);font-size:18px;font-weight:800;color:var(--cycle);">${d.session}</div></div>`;
+    return `<div class="day-card${checked?" is-done":""}" onclick="openSession(${wi},${di})" style="cursor:pointer;">
+      <div class="day-top">
+        <div style="flex:1">
+          <div class="day-name">${d.day}</div>
+          <div class="day-session">${d.session}</div>
+        </div>
+        <button class="check-circle${checked?" done":""}" onclick="event.stopPropagation();toggle(${wi},${di})">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><polyline points="2.5,7.5 6,11 11.5,3.5" stroke="#0a1628" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+      ${d.types.length?`<div class="day-badges">${d.types.map(t=>`<span class="badge badge-${t}" onclick="event.stopPropagation();openGuide('${t}')">${badges[t]} <span class="badge-info">&#9432;</span></span>`).join("")}</div>`:""}
+    </div>`;
+  }).join("");
+}
+
+function toggle(wi,di) {
+  const k = key(wi,di);
+  state[k] = !state[k];
+  save(); renderWeek(wi); renderTabs(); updateGlobal();
+}
+
+function switchWeek(wi) { currentWeek=wi; renderTabs(); renderWeek(wi); }
+
+function renderStats() {
+  const {done,total} = globalStats();
+  const weeksStarted = WEEKS.filter((_,i)=>sessionsDone(i)>0).length;
+  const weeksComplete = WEEKS.filter((_,i)=>{ const t=sessionsTotal(i); return t>0&&sessionsDone(i)===t; }).length;
+  document.getElementById("s-done").textContent = done;
+  document.getElementById("s-total").textContent = total;
+  document.getElementById("s-weeks").textContent = weeksStarted;
+  document.getElementById("s-streak").textContent = weeksComplete;
+  document.getElementById("week-progress-list").innerHTML = WEEKS.map((w,i)=>{
+    const d=sessionsDone(i),t=sessionsTotal(i);
+    const pct=t>0?Math.round(d/t*100):0;
+    return `<div class="wpl-row">
+      <div class="wpl-label">W${w.week}</div>
+      <div class="wpl-track"><div class="wpl-fill" style="width:${pct}%"></div></div>
+      <div class="wpl-count">${d}/${t}</div>
+    </div>`;
+  }).join("");
+  const isStandalone = window.navigator.standalone || window.matchMedia("(display-mode: standalone)").matches;
+  if (!isStandalone) document.getElementById("install-banner").classList.add("show");
+}
+
+function showPage(p) {
+  document.querySelectorAll(".page").forEach(el=>el.classList.remove("active"));
+  document.querySelectorAll(".bnav-btn").forEach(el=>el.classList.remove("active"));
+  document.getElementById("page-"+p).classList.add("active");
+  document.getElementById("nav-"+p).classList.add("active");
+  if (p==="stats") renderStats();
+  if (p==="shoes") renderShoes();
+}
+
+function openGuide(type) {
+  const g = GUIDES[type];
+  if (!g) return;
+  document.getElementById("sheet-title").innerHTML = `<span style="color:${g.color}">${g.title}</span>`;
+  document.getElementById("sheet-body").innerHTML = g.sections.map(s=>{
+    let html = `<div class="guide-section">`;
+    if (s.h) html += `<h4>${s.h}</h4>`;
+    if (s.p) html += `<p>${s.p}</p>`;
+    if (s.sets) {
+      html += Object.entries(SWIM_SETS).map(([k,v])=>`
+        <div class="set-row">
+          <div class="set-num">Set ${k}</div>
+          <div class="set-dist">${v.dist}</div>
+          <div class="set-detail">${v.detail}</div>
+        </div>`).join("");
+    }
+    html += `</div>`;
+    return html;
+  }).join("");
+  const overlay = document.getElementById("sheet-overlay");
+  overlay.style.display = "flex";
+  setTimeout(()=>overlay.classList.add("open"),10);
+}
+
+function closeSheet() {
+  const overlay = document.getElementById("sheet-overlay");
+  overlay.classList.remove("open");
+  setTimeout(()=>{ overlay.style.display="none"; },320);
+}
+
+function closeSheetOnOverlay(e) { if(e.target===document.getElementById("sheet-overlay")) closeSheet(); }
+
+// ─── CHANGE 1: Live clock ────────────────────────────────────────────────────
+// Runs every second and updates the clock element in the header.
+// new Date() gives the current date/time from the device.
+// toLocaleDateString() formats it like "Mon 5 Apr" and toLocaleTimeString() gives "09:41:05".
+function updateClock() {
+  const now = new Date();
+  const dateStr = now.toLocaleDateString("en-AU", {weekday:"short", day:"numeric", month:"short"});
+  const timeStr = now.toLocaleTimeString("en-AU", {hour:"2-digit", minute:"2-digit", second:"2-digit"});
+  const el = document.getElementById("live-clock");
+  if (el) el.textContent = dateStr + " · " + timeStr;
+}
+updateClock();
+setInterval(updateClock, 1000); // repeat every 1000ms = 1 second
+
+
+// ─── CHANGE 2 & 3: Session detail sheet + timer ──────────────────────────────
+
+// Detailed descriptions for each session. Keyed by "w{weekIndex}d{dayIndex}".
+// Each entry has: title, effort (how hard), duration (how long), detail (breakdown),
+// and optionally durationMins (used to set the countdown/countup timer).
+const SESSION_DETAILS = {
+  // WEEK 1
+  "w0d1":{title:"Ride — 50mins Aerobic",effort:"6/10 — easy conversation pace",duration:"50 minutes",durationMins:50,detail:"Warm up for 5 mins at very easy pace, then settle into a steady aerobic effort. You should be able to hold a full conversation the whole ride. Focus on smooth pedalling cadence (~85–95 rpm). Last 5 mins cool down easy."},
+  "w0d2":{title:"Pool Swim — Set 3 · 1400m",effort:"WU 5/10 → Drills 7/10 → Main 8/10 → CD 5/10",duration:"35 minutes or 1400m",durationMins:35,detail:"<b>Set 3 breakdown:</b><br>300m Warm-Up (easy freestyle)<br>6×50m Drills @20s rest (Catch-Up or Fingertip Drag)<br>6×100m @20s rest (main set, effort 8/10)<br>200m Cool-Down (easy)<br><br>Focus on long strokes and breathing every 3 strokes."},
+  "w0d3":{title:"Run — 5km Tempo",effort:"7/10 — short sentences possible, breathing audible",duration:"~25–30 minutes",durationMins:28,detail:"Warm up 5 mins walking/easy jog. Then hold tempo pace — comfortably hard, not a sprint. You should be able to say a few words but not chat. 5 mins cool-down walk at the end. Good for building lactate threshold."},
+  "w0d4":{title:"Pool Swim — Set 2 · 1200m",effort:"WU 5/10 → Drills 7/10 → Main 8/10 → CD 5/10",duration:"30 minutes or 1200m",durationMins:30,detail:"<b>Set 2 breakdown:</b><br>200m Warm-Up<br>6×50m Drills @20s rest<br>5×100m @20s rest (main set)<br>200m Cool-Down<br><br>Keep strokes controlled and consistent throughout."},
+  "w0d5":{title:"Endurance Run — 8km Aerobic",effort:"5–6/10 — full conversation possible, very comfortable",duration:"~45–55 minutes",durationMins:50,detail:"Easy aerobic run. Heart rate should stay in zone 2 the whole time. If you feel like going faster, hold back — the goal is time on feet and building aerobic base. Run to feel, not pace."},
+  "w0d6":{title:"Endurance Ride — 60mins with Pick Ups",effort:"Base 6/10 → Pick Ups 8/10",duration:"60 minutes",durationMins:60,detail:"Ride aerobic for the first 20 mins to warm up. Then do 5×1min Pick Ups: increase effort ~15% above aerobic for 1 min, then spin easy (low resistance) for 1 min to recover. Repeat 5 times. Finish the remainder of the 60 mins at easy aerobic pace."},
+  // WEEK 2
+  "w1d1":{title:"Ride — 60mins with Pick Ups",effort:"Base 6/10 → Pick Ups 8/10",duration:"60 minutes",durationMins:60,detail:"Warm up for 15–20 mins aerobic. Then 5×1min Pick Ups at effort 8/10 with 1min easy spin between each. Finish the ride at aerobic pace. Focus on keeping high cadence during the Pick Ups."},
+  "w1d2":{title:"Pool Swim — Set 6 · 1800m",effort:"WU 5/10 → Drills 7/10 → Main 8/10 → CD 5/10",duration:"45 minutes or 1800m",durationMins:45,detail:"<b>Set 6 breakdown:</b><br>200m WU → 4×50m Drills @10s → 3×(100m @10s + 200m @30s) → 1×300m → 200m CD<br><br>The 300m at the end is a strong sustained effort — treat it as a mini time trial."},
+  "w1d3":{title:"Run — 6km Aerobic with 4×40sec Pick Ups",effort:"Base 5–6/10 → Pick Ups 8/10",duration:"~35–40 minutes",durationMins:38,detail:"Run easy aerobic for the first 4–5km. In the last 1–2km, do 4×40sec Pick Ups: high leg turnover, stand tall, short fast steps. Walk or easy jog between each to recover heart rate. Not a full sprint — effort 8/10."},
+  "w1d4":{title:"Pool Swim — Set 5 · 1600m",effort:"WU 5/10 → Drills 7/10 → Main 8/10 → CD 5/10",duration:"40 minutes or 1600m",durationMins:40,detail:"<b>Set 5 breakdown:</b><br>200m WU → 6×50m Drills @10s → 6×(100m @10s + 50m @10s) → 200m CD<br><br>The alternating 100m+50m structure builds rhythm and teaches pace control."},
+  "w1d5":{title:"Brick Session — 90min Ride + 2km Run",effort:"Ride 6/10 → Run off bike 7/10",duration:"90 minutes ride + ~12min run",durationMins:102,detail:"<b>Brick session:</b> Ride 90 mins at aerobic pace, then immediately transition to a 2km run. Your legs will feel heavy — that's normal and exactly what you're training for. Layout your run gear before you start. Aim to be off the bike and running within 60–90 seconds."},
+  "w1d6":{title:"Endurance Run — 9km Aerobic",effort:"5–6/10 — conversational easy pace",duration:"~50–60 minutes",durationMins:55,detail:"Long easy run. Keep it comfortable throughout — heart rate zone 2. Focus on running form: upright posture, relaxed arms, midfoot strike. Fuel with water if it's warm. This run builds your aerobic base for the race."},
+  // WEEK 3
+  "w2d1":{title:"Ride — 60mins Aerobic",effort:"6/10 — easy conversational pace",duration:"60 minutes",durationMins:60,detail:"Steady aerobic ride. Cadence 85–95 rpm. No spikes in effort — stay controlled throughout. Great opportunity to practice nutrition: take a gel or snack at the 30 min mark."},
+  "w2d2":{title:"Pool Swim — Set 8 · 2000m",effort:"WU 5/10 → Drills 7/10 → Main 8–9/10",duration:"50 minutes or 2000m",durationMins:50,detail:"<b>Set 8 breakdown:</b><br>200m WU → 4×50m Drills @15s → 4×(50m @10s + 100m @15s) → 2×200m @20s → 1×400m → 200m CD<br><br>The 400m near the end is your biggest challenge — pace yourself in the first 200m or you'll blow up."},
+  "w2d3":{title:"Run — 6km Tempo",effort:"7/10 — comfortably hard",duration:"~28–35 minutes",durationMins:32,detail:"5 min easy warm-up jog. Hold tempo pace for the main run. This should feel like a sustained hard effort — you can speak a short sentence but not chat. Cool down with 5 min easy walk/jog."},
+  "w2d4":{title:"Pool Swim / Bike — Set 7 · 1800m",effort:"Swim WU 5/10 → Main 8/10 | Bike 6/10",duration:"45 minutes or 1800m",durationMins:45,detail:"<b>Set 7 breakdown:</b><br>200m WU → 4×50m Drills @15s → 6×(50m FAST @15s + 100m @20s) → 1×200m → 300m CD<br><br>The FAST 50m reps should feel like a near-sprint — push hard, then settle into the 100m. Good for open water surge training."},
+  "w2d5":{title:"Brick Session — 90min Ride + 2km Run",effort:"Ride 6/10 → Run 7/10",duration:"90 minutes ride + ~12min run",durationMins:102,detail:"Same structure as last week. Practice your transition again — the more you repeat it, the smoother race day will be. After the ride, run 2km at a solid effort. Try to negative split (second km faster than first)."},
+  "w2d6":{title:"Endurance Ride — 70mins with Pick Ups",effort:"Base 6/10 → Pick Ups 8/10",duration:"70 minutes",durationMins:70,detail:"Aerobic ride for 20 mins warm-up. Then 5×1min Pick Ups with 1min easy spin recovery between each. Finish the remaining time at aerobic pace. Focus on smooth transitions between efforts — no mashing the pedals."},
+  // WEEK 4 (Recovery)
+  "w3d1":{title:"Ride — 50mins Aerobic (Recovery)",effort:"5–6/10 — deliberately easy",duration:"50 minutes",durationMins:50,detail:"Recovery week — keep this genuinely easy. Resist the urge to push. The goal is to let your body absorb the previous 3 weeks of training. Cadence 90+ rpm, very low resistance if indoors."},
+  "w3d2":{title:"Pool Swim — Set 4 · 1600m (Recovery)",effort:"6–7/10 — moderate, no all-out efforts",duration:"40 minutes or 1600m",durationMins:40,detail:"<b>Set 4 breakdown:</b><br>200m WU → 6×50m Drills @15s → 3×(100m @20s + 200m @20s) → 200m CD<br><br>Recovery week — keep the main set at a comfortable pace. Focus on technique over speed."},
+  "w3d3":{title:"Run — 6km Aerobic (Recovery)",effort:"5/10 — very easy",duration:"~35–40 minutes",durationMins:38,detail:"Easy aerobic run. If your legs feel tired from the last 3 weeks, that's normal — this run helps flush them out. No tempo, no pickups. Just easy, enjoyable running."},
+  "w3d4":{title:"Pool Swim — Set 3 · 1400m (Recovery)",effort:"5–7/10 — easy to moderate",duration:"35 minutes or 1400m",durationMins:35,detail:"<b>Set 3 breakdown:</b><br>300m WU → 6×50m Drills @20s → 6×100m @20s → 200m CD<br><br>Focus on long smooth strokes, good rotation, and relaxed breathing. A quality easy session."},
+  "w3d5":{title:"Endurance Run — 7km Aerobic (Recovery)",effort:"5/10 — conversational easy",duration:"~40–48 minutes",durationMins:44,detail:"Easy recovery long run. Keep heart rate in zone 1–2. You should feel refreshed after this — if not, you may be going too hard. Enjoy the run and reset mentally for the big weeks ahead."},
+  "w3d6":{title:"Endurance Ride — 60mins Aerobic (Recovery)",effort:"5–6/10 — easy",duration:"60 minutes",durationMins:60,detail:"Final session of recovery week. Stay aerobic the whole time — no pickups or efforts this week. Use this ride to check your bike fit and ensure everything feels good before the race-specific phase begins."},
+  // WEEK 5
+  "w4d1":{title:"Ride — 60mins with Hill Repeats",effort:"Aerobic 6/10 → Hills 9/10",duration:"60 minutes",durationMins:60,detail:"Ride aerobic for 20 mins to warm up. Then 5×2min Hill Repeats: climb hard for 2 mins at 9/10 effort, cadence ~75 rpm (grinding is OK). Spin back down easy for 1 min recovery. Repeat 5 times. Ride easy for the remainder."},
+  "w4d2":{title:"Pool Swim — Set 8 · 2000m",effort:"WU 5/10 → Main 8/10 → FAST 9.5/10",duration:"50 minutes or 2000m",durationMins:50,detail:"<b>Set 8 breakdown:</b><br>200m WU → 4×50m Drills @15s → 4×(50m @10s + 100m @15s) → 2×200m @20s → 1×400m → 200m CD<br><br>Push the 400m finish. It's your longest continuous swim yet — find a rhythm and hang on."},
+  "w4d3":{title:"Run — 6km Tempo",effort:"7/10",duration:"~28–35 minutes",durationMins:32,detail:"5 min warm-up. Tempo effort for the full 6km — comfortably hard, audible breathing. 5 min cool-down. This is the cornerstone of your run fitness — consistency here pays off on race day."},
+  "w4d4":{title:"Pool Swim / Bike — Set 7 · 1800m",effort:"Swim 8/10 | Bike 6/10",duration:"45 minutes",durationMins:45,detail:"<b>Set 7 breakdown:</b><br>200m WU → 4×50m Drills @15s → 6×(50m FAST @15s + 100m @20s) → 1×200m → 300m CD<br><br>If combining with a bike, do the swim first then transition straight to a 20–30 min aerobic spin."},
+  "w4d5":{title:"Brick Session — 90min Ride + 3km Run",effort:"Ride 6/10 → Run 7–8/10",duration:"90 minutes ride + ~18min run",durationMins:108,detail:"Longer brick this week — 3km run off the bike. Your legs will adapt faster each time. Practice your full transition. Aim to run the 3km at a strong but controlled pace — similar to race effort."},
+  "w4d6":{title:"Endurance Ride — 80mins Aerobic",effort:"6/10 — steady aerobic",duration:"80 minutes",durationMins:80,detail:"Longest solo ride so far. Stay aerobic the whole time — no efforts. Focus on fuel and hydration practice: take on fluids every 20 mins, practice eating on the bike if you plan to race with nutrition."},
+  // WEEK 6
+  "w5d1":{title:"Ride — 60mins with Hill Repeats",effort:"Aerobic 6/10 → Hills 9/10",duration:"60 minutes",durationMins:60,detail:"Same as Week 5 hill session: 20 min warm-up, then 5×2min hills at 9/10 effort, 1 min spin recovery, then aerobic to finish. Try to sustain the same power/effort on each repeat."},
+  "w5d2":{title:"Pool Swim — Set 8 · 2000m",effort:"WU 5/10 → Main 8/10",duration:"50 minutes or 2000m",durationMins:50,detail:"<b>Set 8 breakdown:</b><br>200m WU → 4×50m Drills @15s → 4×(50m @10s + 100m @15s) → 2×200m @20s → 1×400m → 200m CD<br><br>You've done this set before — compare how it feels now vs Week 5. You should feel stronger."},
+  "w5d3":{title:"Run — 6km Aerobic with 4×40sec Pick Ups",effort:"Base 5–6/10 → Pick Ups 8/10",duration:"~35–40 minutes",durationMins:38,detail:"Easy 6km run with 4 pick-ups in the last 1–2km. High cadence, tall posture, short fast steps. Walk or jog easy between each to recover. Good preparation for the run leg of the race."},
+  "w5d4":{title:"Pool Swim / Bike — Set 6 · 1800m",effort:"Swim 8/10 | Bike 6/10",duration:"45 minutes",durationMins:45,detail:"<b>Set 6 breakdown:</b><br>200m WU → 4×50m Drills @10s → 3×(100m @10s + 200m @30s) → 1×300m → 200m CD<br><br>The 300m reps and 1×300m near the end are sustained efforts — pace yourself and hold form when tired."},
+  "w5d5":{title:"Brick Session — 100min Ride + 3km Run",effort:"Ride 6/10 → Run 7–8/10",duration:"100 minutes ride + ~18min run",durationMins:118,detail:"Biggest brick yet — 100 min ride followed by a 3km run. Your longest combined session. Nail the transition, run strong off the bike. This closely mirrors race conditions. Fuel well during the ride."},
+  "w5d6":{title:"Endurance Ride — 90mins Aerobic",effort:"6/10 — steady aerobic",duration:"90 minutes",durationMins:90,detail:"90 min aerobic ride. Steady pace, consistent cadence. Use this as a race-pace rehearsal — simulate what it feels like to ride controlled before a run. Keep nutrition on point."},
+  // WEEK 7
+  "w6d1":{title:"Ride — Hills · 70mins with 3×3min Repeats",effort:"Aerobic 6/10 → Hills 9/10",duration:"70 minutes",durationMins:70,detail:"Warm up 20 mins. Then 3×3min Hill Repeats at 9/10 effort, cadence ~75 rpm — expect it to hurt. 1 min spin recovery between each. Finish aerobic for remaining time. These simulate the Noosa course climb."},
+  "w6d2":{title:"Pool Swim — Set 9 · 2200m",effort:"WU 5/10 → Main 8–9/10",duration:"50 minutes or 2200m",durationMins:50,detail:"<b>Set 9 breakdown:</b><br>200m WU → 4×50m Drills @10s → 2×(50m FAST + 100m @15s) → 3×100m FAST @15s → 1×800m → 4×50m Drills → 200m CD<br><br>The 800m is your longest continuous swim — pace it like a race swim. Don't go too hard in the FAST sections before it."},
+  "w6d3":{title:"Run — 9km Aerobic with 4×50sec Pick Ups",effort:"Base 5–6/10 → Pick Ups 8/10",duration:"~50–58 minutes",durationMins:54,detail:"Easy 9km run with 4 pick-ups in the last 2km. This is your longest run with pick-ups — the combination of fatigue + accelerations mirrors the race run leg. Stay relaxed during the pick-ups."},
+  "w6d4":{title:"Brick Session — 60min Ride + 4km Run (Fast 1st km)",effort:"Ride 6/10 → Run 7–8/10 with fast start",duration:"60 minutes ride + ~24min run",durationMins:84,detail:"Ride 60 mins aerobic. Immediately run 4km — fast for the first 1km (simulate race surge off the bike), then settle to race effort for the remaining 3km. Practice the fast-start — it feels strange at first but becomes natural with training."},
+  "w6d5":{title:"Race Practice Ride — 120mins Aerobic",effort:"6/10 — race-effort aerobic",duration:"120 minutes",durationMins:120,detail:"Your longest ride in the program. If possible, do this outdoors on a hilly course. Ride at controlled race effort — you should be able to sustain this for longer if needed. Practice taking on fluids and nutrition every 20–25 mins."},
+  "w6d6":{title:"Open Water Swim 45mins + Endurance Run 10km",effort:"Swim 7/10 → Run 6/10",duration:"45 min swim + ~55–65 min run",durationMins:110,detail:"Big combo day. Swim 45 mins in open water (or pool if no open water available). Focus on sighting and straight lines. Then run 10km easy aerobic — this is your longest run of the program. Take it easy and enjoy it."},
+  // WEEK 8 (Recovery)
+  "w7d1":{title:"Ride — 50mins with Pick Ups (Recovery)",effort:"Base 6/10 → Pick Ups 8/10",duration:"50 minutes",durationMins:50,detail:"Recovery week but with some intensity. Warm up 15 mins, then 5×1min Pick Ups with 1min easy spin. Keep the efforts controlled — this week is about maintaining sharpness, not building fatigue."},
+  "w7d2":{title:"Pool Swim + Strength — Set 9 · 2200m",effort:"Swim 7–8/10 | Strength moderate",duration:"50 min swim + 30–40 min strength",durationMins:85,detail:"<b>Swim Set 9 then Strength:</b><br>200m WU → 4×50m Drills @10s → 2×(50m FAST + 100m @15s) → 3×100m FAST @15s → 1×800m → 4×50m Drills → 200m CD<br><br><b>Strength focus:</b> Planks (3×45s), Glute bridges (3×15), Single-leg squats (3×10 each), Band pull-aparts (3×15). Keep it moderate — this complements the swim, doesn't replace it."},
+  "w7d3":{title:"Run — 7km Aerobic (Recovery)",effort:"5–6/10 — easy",duration:"~40–48 minutes",durationMins:44,detail:"Easy aerobic run. Recovery week — no pick-ups, no tempo. Run to feel good. If your legs feel flat, that's the recovery process working. Stay patient."},
+  "w7d4":{title:"Brick Session — 60min Ride + 4km Run (Recovery)",effort:"Ride 6/10 → Run 7/10",duration:"60 minutes ride + ~24min run",durationMins:84,detail:"Recovery brick — still a quality session but reduced intensity vs previous weeks. Ride 60 mins aerobic, transition and run 4km at a comfortable effort. No fast start required this week."},
+  "w7d5":{title:"Race Practice Ride — 120mins Aerobic",effort:"6/10 — controlled race effort",duration:"120 minutes",durationMins:120,detail:"Second 120 min race practice ride. You should feel stronger and more comfortable on the bike than last week. Practice your race nutrition strategy. Visualise the Noosa course during the ride."},
+  "w7d6":{title:"Open Water Swim 40mins + Endurance Run 7km",effort:"Swim 6–7/10 → Run 5–6/10",duration:"40 min swim + ~40–48 min run",durationMins:88,detail:"Recovery combo day. Shorter than last week. Open water swim 40 mins (or pool), then easy 7km run. This combination keeps your body moving while letting it recover. Don't race either session."},
+  // WEEK 9
+  "w8d1":{title:"Brick Session — 60min Ride + 3km Run",effort:"Ride 6/10 → Run 7–8/10",duration:"60 minutes ride + ~18min run",durationMins:78,detail:"Back into it after recovery week. Ride 60 mins aerobic, transition and run 3km strong. Your legs should feel fresher than before the recovery week — use that energy."},
+  "w8d2":{title:"Pool Swim — Set 10 · 2400m",effort:"WU 5/10 → Main 8–9/10",duration:"60 minutes or 2400m",durationMins:60,detail:"<b>Set 10 breakdown:</b><br>200m WU → 4×50m Drills @10s → 2×200m @15s → 1×800m → 5×100m @15s → 300m CD<br><br>This is your biggest swim session. The 800m is race distance — treat it seriously. The 5×100m after it tests your ability to keep moving when fatigued, exactly like a race."},
+  "w8d3":{title:"Run — 9km Aerobic with 6×40sec Pick Ups",effort:"Base 5–6/10 → Pick Ups 8/10",duration:"~50–58 minutes",durationMins:54,detail:"Easy 9km run. In the last 2km do 6 pick-ups (40 sec each) — more reps than previous weeks. Walk or easy jog between each. High turnover, relaxed form, stay upright. Good run fitness builder."},
+  "w8d4":{title:"Ride — Hills · 60mins with 3×3min Repeats",effort:"Aerobic 6/10 → Hills 9/10",duration:"60 minutes",durationMins:60,detail:"20 min warm-up. 3×3min hill repeats at 9/10 effort, 1 min spin recovery. Ride easy to finish. You've done this format before — compare your feel on the repeats to Week 7. Progress should be noticeable."},
+  "w8d5":{title:"Race Practice Ride — 120mins Aerobic",effort:"6/10 — race simulation",duration:"120 minutes",durationMins:120,detail:"Third race practice ride. Outdoors and hilly is ideal. You're 3 weeks from race day — visualise every part of the course. Practice transitions mentally. Nutrition and hydration are critical — rehearse your race day plan exactly."},
+  "w8d6":{title:"Open Water Swim 40mins + Endurance Run 10km",effort:"Swim 7/10 → Run 6/10",duration:"40 min swim + ~55–65 min run",durationMins:105,detail:"Open water swim 40 mins then 10km easy run. You've done this before — it should feel more manageable now. Stay relaxed in the open water. Run easy but with purpose. You're building the final peak."},
+  // WEEK 10
+  "w9d1":{title:"Run — 8km Tempo",effort:"7/10 — sustained comfortably hard effort",duration:"~38–46 minutes",durationMins:42,detail:"Warm up 5 mins. Hold tempo pace for 8km — this is your hardest run session yet. Should feel like a strong sustained effort. Cool down 5 mins. This builds the run fitness you'll need for the final 10km of the race."},
+  "w9d2":{title:"Pool Swim — Set 9 · 2200m",effort:"WU 5/10 → Main 8–9/10",duration:"50 minutes or 2200m",durationMins:50,detail:"<b>Set 9 breakdown:</b><br>200m WU → 4×50m Drills @10s → 2×(50m FAST + 100m @15s) → 3×100m FAST @15s → 1×800m → 4×50m Drills → 200m CD<br><br>Peak week swim. Treat the 800m like a race swim — start at race effort and hold it."},
+  "w9d3":{title:"Ride — Hills · 90mins with 5×2min Repeats",effort:"Aerobic 6/10 → Hills 9/10",duration:"90 minutes",durationMins:90,detail:"Your biggest hill session. 20 min warm-up. 5×2min hill repeats at 9/10 effort, 1 min spin recovery. That's 15 mins of intense climbing. Ride easy for the remaining time. This is the peak cycling effort of the program."},
+  "w9d4":{title:"Endurance Run — 12km (Race pace last 5km)",effort:"First 7km 6/10 → Last 5km 7–8/10",duration:"~65–80 minutes",durationMins:72,detail:"Your longest run of the program. Run easy for the first 7km — hold back, don't go too fast early. For the last 5km, shift to race pace — this should feel like a strong sustained effort but not all-out. This teaches your body to run fast when tired."},
+  "w9d5":{title:"Brick Session — 90min Ride + 5km Run (Fast first 2km)",effort:"Ride 6/10 → Run 7–8/10 with fast start",duration:"90 minutes ride + ~30min run",durationMins:120,detail:"Peak brick session. Ride 90 mins aerobic, then run 5km off the bike — fast for first 2km, then settle. This is your closest simulation of race day conditions. Everything counts: transition speed, run posture, mental toughness."},
+  "w9d6":{title:"Open Water Swim — 50mins or 2000m",effort:"7/10 — sustained race effort",duration:"50 minutes or 2000m",durationMins:50,detail:"Your biggest open water (or pool) swim of the program. 2000m — this is race distance. Treat it seriously. Practice sighting every 6–8 strokes. Focus on straight swimming and breathing rhythm. End with confidence — you've done the work."},
+  // WEEK 11 (Taper)
+  "w10d1":{title:"Run — 7km Aerobic with 4×50sec Pick Ups",effort:"Base 5/10 → Pick Ups 8/10",duration:"~40–48 minutes",durationMins:44,detail:"Taper week begins. Easy 7km run with 4 pick-ups near the end. The pick-ups keep your legs sharp for race day. Everything else should feel easy — resist doing more than prescribed."},
+  "w10d2":{title:"Pool Swim — Set 7 · 1800m (Taper)",effort:"7/10 — controlled",duration:"45 minutes or 1800m",durationMins:45,detail:"<b>Set 7 breakdown:</b><br>200m WU → 4×50m Drills @15s → 6×(50m FAST @15s + 100m @20s) → 1×200m → 300m CD<br><br>Taper swim — volume is down, keep the FAST 50m efforts sharp. You're maintaining speed, not building fitness."},
+  "w10d3":{title:"Ride — 70mins with 4×1min Pick Ups",effort:"Base 6/10 → Pick Ups 8/10",duration:"70 minutes",durationMins:70,detail:"Easy 70 min ride. In the middle, 4×1min Pick Ups with 1 min easy spin. Keep the Pick Ups sharp — legs should feel good. No hammering. The goal is feel, not fatigue."},
+  "w10d4":{title:"Endurance Run — 9km (Taper)",effort:"5–6/10 — easy aerobic",duration:"~50–58 minutes",durationMins:54,detail:"Easy taper run. No pick-ups, no tempo. Just easy aerobic. Your legs should start feeling fresher this week. Trust the process — the fitness is there."},
+  "w10d5":{title:"Brick Session — 80min Ride + 3km Run (Taper)",effort:"Ride 6/10 → Run 7/10",duration:"80 minutes ride + ~18min run",durationMins:98,detail:"Taper brick. Ride 80 mins aerobic, run 3km off the bike. Keep it controlled — this is your last big brick before race day. Practice the transition one more time and run with confidence."},
+  "w10d6":{title:"Open Water Swim — 35mins or 1400m (Taper)",effort:"6–7/10 — relaxed",duration:"35 minutes or 1400m",durationMins:35,detail:"Short taper swim. Open water if possible — get comfortable in your wetsuit and practice sighting. The goal is feel, not fitness. Swim relaxed and finish feeling good."},
+  // WEEK 12 (Race Week)
+  "w11d1":{title:"Run — 8km Tempo (Race Week)",effort:"7/10",duration:"~38–46 minutes",durationMins:42,detail:"Last tempo run before race week proper. Warm up well, hold tempo for 8km, cool down. This is not a hard session — it's a confidence booster. Run smooth and strong."},
+  "w11d2":{title:"Pool Swim — Set 7 · 1800m (Race Week)",effort:"6–7/10 — comfortable",duration:"50 minutes or 1800m",durationMins:50,detail:"<b>Set 7 breakdown:</b><br>200m WU → 4×50m Drills @15s → 6×(50m FAST @15s + 100m @20s) → 1×200m → 300m CD<br><br>Confidence swim. Hit the FAST 50m reps cleanly — feel sharp and ready. Don't overdo it this week."},
+  "w11d3":{title:"Ride — 45mins On Course",effort:"6/10 — easy, familiar",duration:"45 minutes",durationMins:45,detail:"If possible, ride on or near the Noosa course. Feel the terrain, identify the hill, rehearse your pacing strategy. Easy effort — this is about familiarity, not fitness. Arrive knowing what's coming."},
+  "w11d4":{title:"Easy Swim — Optional",effort:"5/10 — very easy",duration:"20–30 minutes optional",durationMins:25,detail:"Optional easy swim. Open water or pool. Keep it short and easy — just move your body, shake out any nerves, feel the water. If you feel tired, skip it. Rest is equally valid today."},
+};
+
+// Extracts the duration in minutes from a session string (e.g., "Ride 50mins" → 50)
+// This is used when there's no custom SESSION_DETAILS entry for a session.
+function extractMins(sessionStr) {
+  const m = sessionStr.match(/(\d+)\s*min/i);
+  return m ? parseInt(m[1]) : null;
+}
+
+// State for the active session timer
+let timerInterval = null;
+let timerSeconds = 0;
+let activeSessionKey = null; // stores "w{wi}d{di}" so we can mark it done on finish
+
+function openSession(wi, di) {
+  const w = WEEKS[wi];
+  const d = w.days[di];
+  if (d.rest || d.race) return; // don't open detail for rest/race days
+
+  const k = key(wi, di);
+  const detail = SESSION_DETAILS[k];
+
+  // Title: use custom detail title or fall back to the session string
+  document.getElementById("session-title").textContent = detail ? detail.title : d.session;
+
+  // Build the info content shown in the sheet body
+  let html = `<div style="display:flex;flex-direction:column;gap:14px;">`;
+
+  if (detail) {
+    // Effort row
+    html += `<div style="background:var(--surface2);border-radius:12px;padding:14px;">
+      <div style="font-size:10px;text-transform:uppercase;letter-spacing:0.08em;color:var(--text3);margin-bottom:6px;">Effort</div>
+      <div style="font-size:14px;color:var(--text);line-height:1.5;">${detail.effort}</div>
+    </div>`;
+    // Duration row
+    html += `<div style="background:var(--surface2);border-radius:12px;padding:14px;">
+      <div style="font-size:10px;text-transform:uppercase;letter-spacing:0.08em;color:var(--text3);margin-bottom:6px;">Duration</div>
+      <div style="font-size:14px;color:var(--text);line-height:1.5;">${detail.duration}</div>
+    </div>`;
+    // Breakdown row
+    html += `<div style="background:var(--surface2);border-radius:12px;padding:14px;">
+      <div style="font-size:10px;text-transform:uppercase;letter-spacing:0.08em;color:var(--text3);margin-bottom:8px;">Session Breakdown</div>
+      <div style="font-size:13px;color:var(--text2);line-height:1.7;">${detail.detail}</div>
+    </div>`;
+  } else {
+    // Fallback: just show the session description
+    html += `<div style="background:var(--surface2);border-radius:12px;padding:14px;">
+      <div style="font-size:13px;color:var(--text2);line-height:1.7;">${d.session}</div>
+    </div>`;
+  }
+
+  // Show swim set detail if this session has sets
+  if (d.sets && d.sets.length) {
+    d.sets.forEach(setNum => {
+      const s = SWIM_SETS[setNum];
+      if (s) html += `<div style="background:var(--swim-bg);border:1px solid rgba(59,158,255,0.2);border-radius:12px;padding:14px;">
+        <div style="font-size:10px;text-transform:uppercase;letter-spacing:0.08em;color:var(--swim);margin-bottom:6px;">Swim Set ${setNum} · ${s.dist}</div>
+        <div style="font-size:12px;color:var(--text2);line-height:1.65;">${s.detail}</div>
+      </div>`;
+    });
+  }
+
+  html += `</div>`;
+  document.getElementById("session-body").innerHTML = html;
+
+  // Store the duration in minutes on the start button for use in the timer
+  const mins = detail ? detail.durationMins : extractMins(d.session);
+  document.getElementById("btn-start").dataset.durationMins = mins || "";
+
+  // Store which session this is so Finish can mark it done
+  activeSessionKey = k;
+  activeSessionWeek = wi;
+  activeSessionDay = di;
+
+  // Reset timer UI to fresh state
+  resetTimerUI();
+
+  // Open the overlay
+  const overlay = document.getElementById("session-overlay");
+  overlay.style.display = "flex";
+  setTimeout(() => overlay.classList.add("open"), 10);
+}
+
+function closeSession() {
+  // Stop any running timer when closing
+  clearInterval(timerInterval);
+  timerInterval = null;
+  const overlay = document.getElementById("session-overlay");
+  overlay.classList.remove("open");
+  setTimeout(() => { overlay.style.display = "none"; }, 320);
+}
+
+function closeSessionOnOverlay(e) {
+  if (e.target === document.getElementById("session-overlay")) closeSession();
+}
+
+function resetTimerUI() {
+  // Hide timer display and finish button, show start button
+  document.getElementById("timer-display").style.display = "none";
+  document.getElementById("btn-start").style.display = "block";
+  document.getElementById("btn-finish").style.display = "none";
+  document.getElementById("timer-count").textContent = "00:00";
+  timerSeconds = 0;
+}
+
+function startSession() {
+  // Show the timer display and swap Start → Finish button
+  document.getElementById("timer-display").style.display = "block";
+  document.getElementById("btn-start").style.display = "none";
+  document.getElementById("btn-finish").style.display = "block";
+
+  // Show target duration if we have one
+  const mins = document.getElementById("btn-start").dataset.durationMins;
+  document.getElementById("timer-target").textContent = mins ? `Target: ${mins} min` : "";
+
+  timerSeconds = 0;
+
+  // Every second, increment timerSeconds and update the display
+  // Math.floor(timerSeconds / 60) gives minutes, timerSeconds % 60 gives seconds
+  // padStart(2, "0") ensures we always show two digits, e.g. "05" not "5"
+  timerInterval = setInterval(() => {
+    timerSeconds++;
+    const mm = String(Math.floor(timerSeconds / 60)).padStart(2, "0");
+    const ss = String(timerSeconds % 60).padStart(2, "0");
+    document.getElementById("timer-count").textContent = mm + ":" + ss;
+  }, 1000);
+}
+
+function finishSession() {
+  // Stop the timer
+  clearInterval(timerInterval);
+  timerInterval = null;
+
+  // Mark the session as done (same as tapping the check circle)
+  if (activeSessionKey !== undefined) {
+    state[activeSessionKey] = true;
+    save();
+    renderWeek(currentWeek);
+    renderTabs();
+    updateGlobal();
+  }
+
+  // If this is a run session and there are shoes, offer to log km
+  const runKm = (activeSessionWeek !== null && activeSessionDay !== null)
+    ? getRunKmFromSession(activeSessionWeek, activeSessionDay)
+    : 0;
+
+  if (runKm > 0 && shoes.length > 0) {
+    closeSession();
+    showShoeKmPrompt(runKm);
+    return;
+  }
+
+  // Close the sheet
+  closeSession();
+}
+
+// Prompt to add km to shoe after finishing a run
+function showShoeKmPrompt(km) {
+  const shoeOptions = shoes.map((s, i) =>
+    `<button onclick="logKmToShoe(${i}, ${km})" style="width:100%;text-align:left;padding:14px 16px;border-radius:12px;border:1px solid var(--border2);background:var(--surface2);color:var(--text);font-family:var(--font-mono);font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+      <span>${s.name}</span>
+      <span style="color:var(--text3);font-size:11px;">${shoeKmTotal(s).toFixed(0)} km so far</span>
+    </button>`
+  ).join("");
+
+  const prompt = document.createElement("div");
+  prompt.id = "shoe-km-prompt";
+  prompt.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:400;display:flex;align-items:flex-end;";
+  prompt.innerHTML = `
+    <div style="background:var(--surface);border-radius:24px 24px 0 0;border:1px solid var(--border2);border-bottom:none;width:100%;padding-bottom:calc(var(--safe-bot) + 20px);">
+      <div style="width:36px;height:4px;background:var(--border2);border-radius:99px;margin:12px auto 0;"></div>
+      <div style="padding:16px 20px 6px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;">
+        <div style="font-family:var(--font-head);font-size:17px;font-weight:700;">Add <span style="color:var(--run);">${km} km</span> to shoes?</div>
+        <button onclick="document.getElementById('shoe-km-prompt').remove()" style="background:none;border:none;color:var(--text2);font-size:20px;cursor:pointer;">&#x2715;</button>
+      </div>
+      <div style="padding:16px 20px 0;">
+        <div style="font-size:12px;color:var(--text3);margin-bottom:12px;">Select which shoes you ran in:</div>
+        ${shoeOptions}
+        <button onclick="document.getElementById('shoe-km-prompt').remove()" style="width:100%;padding:12px;border-radius:12px;border:1px solid var(--border2);background:transparent;color:var(--text3);font-family:var(--font-mono);font-size:13px;cursor:pointer;margin-top:4px;">Skip</button>
+      </div>
+    </div>`;
+  document.body.appendChild(prompt);
+}
+
+function logKmToShoe(shoeIdx, km) {
+  const shoe = shoes[shoeIdx];
+  if (!shoe.log) shoe.log = [];
+  const wi = activeSessionWeek;
+  const di = activeSessionDay;
+  let note = "Run session";
+  if (wi !== null && di !== null) {
+    const d = WEEKS[wi] && WEEKS[wi].days[di];
+    if (d) note = d.session.split(".")[0];
+  }
+  shoe.log.push({
+    km: km,
+    date: new Date().toLocaleDateString("en-AU", {day:"numeric",month:"short",year:"numeric"}),
+    note: note
+  });
+  saveShoes();
+  renderShoes();
+  const prompt = document.getElementById("shoe-km-prompt");
+  if (prompt) prompt.remove();
+  // Brief toast confirmation
+  const toast = document.createElement("div");
+  toast.style.cssText = "position:fixed;bottom:calc(var(--safe-bot) + 90px);left:50%;transform:translateX(-50%);background:var(--accent);color:#0a1628;font-family:var(--font-head);font-size:13px;font-weight:700;padding:10px 20px;border-radius:99px;z-index:500;white-space:nowrap;";
+  toast.textContent = `✓ ${km} km added to ${shoe.name}`;
+  document.body.appendChild(toast);
+  setTimeout(() => toast.remove(), 2500);
+}
+
+let activeSessionWeek = null;
+let activeSessionDay = null;
+
+// ─── SHOES ───────────────────────────────────────────────────────────────────
+
+let shoes = [];
+try { shoes = JSON.parse(localStorage.getItem("tritrack_shoes_v1") || "[]"); } catch(e) { shoes = []; }
+
+function saveShoes() {
+  try { localStorage.setItem("tritrack_shoes_v1", JSON.stringify(shoes)); } catch(e) {}
+}
+
+function shoeKmTotal(shoe) {
+  return (shoe.startKm || 0) + (shoe.log || []).reduce((s, e) => s + e.km, 0);
+}
+
+function shoeStatus(shoe) {
+  const km = shoeKmTotal(shoe);
+  const limit = shoe.limit || 700;
+  const pct = Math.min(km / limit, 1);
+  if (pct >= 1) return "retire";
+  if (pct >= 0.8) return "warn";
+  return "ok";
+}
+
+function shoeBarColor(shoe) {
+  const s = shoeStatus(shoe);
+  if (s === "retire") return "var(--strength)";
+  if (s === "warn") return "var(--cycle)";
+  return "var(--run)";
+}
+
+function renderShoes() {
+  const el = document.getElementById("shoes-list");
+  if (!el) return;
+  if (!shoes.length) {
+    el.innerHTML = `<div style="text-align:center;padding:40px 20px;color:var(--text3);font-size:13px;line-height:1.8;">
+      No shoes added yet.<br>Tap the button above to add your running shoes.
+    </div>`;
+    return;
+  }
+  el.innerHTML = shoes.map((shoe, i) => {
+    const km = shoeKmTotal(shoe);
+    const limit = shoe.limit || 700;
+    const pct = Math.min(km / limit * 100, 100);
+    const status = shoeStatus(shoe);
+    const barColor = shoeBarColor(shoe);
+    const statusLabels = { ok: "✓ Good condition", warn: "⚠ Replace soon", retire: "✕ Replace now" };
+    const statusClasses = { ok: "shoe-status-ok", warn: "shoe-status-warn", retire: "shoe-status-retire" };
+    const photo = shoe.photo
+      ? `<img class="shoe-photo" src="${shoe.photo}" alt="${shoe.name}" />`
+      : `<div class="shoe-photo-placeholder">👟</div>`;
+    return `<div class="shoe-card ${status}">
+      ${photo}
+      <div class="shoe-info">
+        <span class="shoe-status-badge ${statusClasses[status]}">${statusLabels[status]}</span>
+        <div class="shoe-name">${shoe.name}</div>
+        ${shoe.brand ? `<div class="shoe-brand">${shoe.brand}</div>` : `<div class="shoe-brand" style="height:4px;"></div>`}
+        <div class="shoe-km-row">
+          <div class="shoe-km-val">${km.toFixed(1)}</div>
+          <div class="shoe-km-unit">km</div>
+          <div class="shoe-km-limit">/ ${limit} km</div>
+        </div>
+        <div class="shoe-bar-track">
+          <div class="shoe-bar-fill" style="width:${pct}%;background:${barColor};"></div>
+        </div>
+        <div class="shoe-actions">
+          <button class="shoe-btn primary" onclick="openKmLogModal(${i})">📋 Log</button>
+          <button class="shoe-btn" onclick="openShoeModal(${i})">✏️ Edit</button>
+          <button class="shoe-btn danger" onclick="deleteShoe(${i})">🗑</button>
+        </div>
+      </div>
+    </div>`;
+  }).join("");
+}
+
+// Active shoe index for km log modal
+let activeShoeIdx = null;
+
+function openKmLogModal(idx) {
+  activeShoeIdx = idx;
+  const shoe = shoes[idx];
+  const km = shoeKmTotal(shoe);
+  const limit = shoe.limit || 700;
+  document.getElementById("kmlog-shoe-name").textContent = shoe.name;
+  document.getElementById("kmlog-total").textContent = km.toFixed(1);
+  document.getElementById("kmlog-remaining").textContent = Math.max(0, limit - km).toFixed(0);
+  renderKmLog(shoe);
+  const overlay = document.getElementById("shoe-kmlog-modal");
+  overlay.style.display = "flex";
+  setTimeout(() => overlay.classList.add("open"), 10);
+}
+
+function closeKmLogModal() {
+  const overlay = document.getElementById("shoe-kmlog-modal");
+  overlay.classList.remove("open");
+  setTimeout(() => { overlay.style.display = "none"; }, 320);
+}
+
+function closeKmLogModalOnOverlay(e) {
+  if (e.target === document.getElementById("shoe-kmlog-modal")) closeKmLogModal();
+}
+
+function renderKmLog(shoe) {
+  const log = (shoe.log || []).slice().reverse();
+  const el = document.getElementById("kmlog-list");
+  if (!log.length) {
+    el.innerHTML = `<div style="color:var(--text3);font-size:13px;padding:8px 0;">No runs logged yet.</div>`;
+    return;
+  }
+  el.innerHTML = log.map(entry => `
+    <div class="km-log-row">
+      <div>
+        <div style="font-size:13px;color:var(--text);">${entry.note || "Run"}</div>
+        <div class="km-log-date">${entry.date}</div>
+      </div>
+      <div class="km-log-val">+${entry.km.toFixed(1)} km</div>
+    </div>`).join("");
+}
+
+function addManualKm() {
+  const val = parseFloat(document.getElementById("manual-km-input").value);
+  if (isNaN(val) || val <= 0) return;
+  const shoe = shoes[activeShoeIdx];
+  if (!shoe.log) shoe.log = [];
+  shoe.log.push({ km: val, date: new Date().toLocaleDateString("en-AU", {day:"numeric",month:"short",year:"numeric"}), note: "Manual entry" });
+  saveShoes();
+  // refresh modal totals
+  const total = shoeKmTotal(shoe);
+  const limit = shoe.limit || 700;
+  document.getElementById("kmlog-total").textContent = total.toFixed(1);
+  document.getElementById("kmlog-remaining").textContent = Math.max(0, limit - total).toFixed(0);
+  renderKmLog(shoe);
+  renderShoes();
+  document.getElementById("manual-km-input").value = "";
+}
+
+// ─── SHOE MODAL ───────────────────────────────────────────────────────────────
+let shoePhotoDataUrl = "";
+
+function openShoeModal(idx) {
+  shoePhotoDataUrl = "";
+  const isEdit = idx !== undefined;
+  document.getElementById("shoe-modal-title").textContent = isEdit ? "Edit Shoes" : "Add Shoes";
+  document.getElementById("shoe-edit-id").value = isEdit ? idx : "";
+  const shoe = isEdit ? shoes[idx] : null;
+  document.getElementById("shoe-name-input").value = shoe ? shoe.name : "";
+  document.getElementById("shoe-brand-input").value = shoe ? (shoe.brand || "") : "";
+  document.getElementById("shoe-startKm-input").value = shoe ? (shoe.startKm || 0) : 0;
+  document.getElementById("shoe-limit-input").value = shoe ? (shoe.limit || 700) : 700;
+  // Photo preview
+  const preview = document.getElementById("shoe-photo-preview");
+  const area = document.getElementById("shoe-photo-area");
+  if (shoe && shoe.photo) {
+    preview.src = shoe.photo;
+    preview.style.display = "block";
+    area.classList.add("has-photo");
+    shoePhotoDataUrl = shoe.photo;
+  } else {
+    preview.src = "";
+    preview.style.display = "none";
+    area.classList.remove("has-photo");
+  }
+  const overlay = document.getElementById("shoe-modal");
+  overlay.style.display = "flex";
+  setTimeout(() => overlay.classList.add("open"), 10);
+}
+
+function closeShoeModal() {
+  const overlay = document.getElementById("shoe-modal");
+  overlay.classList.remove("open");
+  setTimeout(() => { overlay.style.display = "none"; }, 320);
+}
+
+function closeShoeModalOnOverlay(e) {
+  if (e.target === document.getElementById("shoe-modal")) closeShoeModal();
+}
+
+function handleShoePhoto(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    shoePhotoDataUrl = ev.target.result;
+    const preview = document.getElementById("shoe-photo-preview");
+    const area = document.getElementById("shoe-photo-area");
+    preview.src = shoePhotoDataUrl;
+    preview.style.display = "block";
+    area.classList.add("has-photo");
+  };
+  reader.readAsDataURL(file);
+}
+
+function saveShoeTapped() {
+  const name = document.getElementById("shoe-name-input").value.trim();
+  if (!name) { alert("Please enter a shoe name."); return; }
+  const editId = document.getElementById("shoe-edit-id").value;
+  const startKm = parseFloat(document.getElementById("shoe-startKm-input").value) || 0;
+  const limit = parseInt(document.getElementById("shoe-limit-input").value) || 700;
+  const brand = document.getElementById("shoe-brand-input").value.trim();
+  if (editId !== "") {
+    const idx = parseInt(editId);
+    shoes[idx].name = name;
+    shoes[idx].brand = brand;
+    shoes[idx].startKm = startKm;
+    shoes[idx].limit = limit;
+    if (shoePhotoDataUrl) shoes[idx].photo = shoePhotoDataUrl;
+  } else {
+    shoes.push({ id: Date.now(), name, brand, startKm, limit, photo: shoePhotoDataUrl || "", log: [] });
+  }
+  saveShoes();
+  renderShoes();
+  closeShoeModal();
+}
+
+function deleteShoe(idx) {
+  if (!confirm(`Delete "${shoes[idx].name}"? This cannot be undone.`)) return;
+  shoes.splice(idx, 1);
+  saveShoes();
+  renderShoes();
+}
+
+// ─── Auto-log run KMs to active shoe when finishing a run session ──────────────
+function getRunKmFromSession(wi, di) {
+  const d = WEEKS[wi].days[di];
+  if (!d || !d.types || !d.types.includes("run")) return 0;
+  // Try SESSION_DETAILS first
+  const k = key(wi, di);
+  const detail = SESSION_DETAILS[k];
+  if (detail && detail.title) {
+    const m = detail.title.match(/(\d+(?:\.\d+)?)\s*km/i);
+    if (m) return parseFloat(m[1]);
+  }
+  // Fall back to session string
+  const m = d.session.match(/(\d+(?:\.\d+)?)\s*km/i);
+  return m ? parseFloat(m[1]) : 0;
+}
+
+// ─── Init ────────────────────────────────────────────────────────────────────
+renderTabs(); renderWeek(0); updateGlobal();
+
+// Register service worker
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("sw.js").catch(()=>{});
+}
+</script>
+</body>
+</html>

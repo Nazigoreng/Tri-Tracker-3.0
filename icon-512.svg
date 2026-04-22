@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192">
+  <rect width="192" height="192" rx="40" fill="#0a1628"/>
+  <text x="96" y="72" font-family="serif" font-size="64" font-weight="900" text-anchor="middle" fill="#00e5a0">T</text>
+  <text x="96" y="140" font-family="serif" font-size="28" font-weight="700" text-anchor="middle" fill="#8899bb">TRI</text>
+  <circle cx="40" cy="96" r="8" fill="#3b9eff" opacity="0.7"/>
+  <circle cx="96" cy="152" r="8" fill="#ffb340" opacity="0.7"/>
+  <circle cx="152" cy="96" r="8" fill="#00e5a0" opacity="0.7"/>
+</svg>
