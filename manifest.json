@@ -1,7 +1,7 @@
 {
-  "name": "TriTrack — Noosa 12-Week Plan",
+  "name": "TriTrack — Half Distance Plan",
   "short_name": "TriTrack",
-  "description": "Your 12-week Noosa Triathlon training tracker",
+  "description": "Your 12-week half distance triathlon training tracker",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#0a1628",

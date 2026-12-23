@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#0a1628"/>
 <link rel="manifest" href="manifest.json"/>
 <link rel="apple-touch-icon" href="icon-192.svg"/>
-<title>Tri Tracker — Noosa 12-Week Plan</title>
+<title>Tri Tracker — Half Distance 12-Week Plan</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet"/>
 <style>
@@ -159,6 +159,7 @@ html, body {
   margin-bottom: 4px;
 }
 .week-phase {
+  white-space: pre-line;
   font-size: 13px;
   color: var(--text2);
   margin-bottom: 16px;
@@ -727,6 +728,9 @@ html, body {
 }
 .km-log-date { color: var(--text3); font-size: 11px; }
 .km-log-val { color: var(--run); font-family: var(--font-head); font-weight: 700; }
+.day-group { border: 2px solid var(--accent); border-radius: 18px; padding: 10px; display: flex; flex-direction: column; gap: 8px; background: rgba(127,127,127,0.08); }
+.day-group > * { margin: 0 !important; flex-shrink: 0; }
+.day-group-name { font-family: var(--font-head); font-weight: 700; font-size: 14px; color: var(--accent); padding: 2px 4px; }
 </style>
 </head>
 <body>
@@ -924,171 +928,1092 @@ html, body {
 </div>
 
 <script>
-const PHASES = ["Building base","Building volume","Building volume","Recovery week","Race-specific sessions","Race-specific sessions","Race-specific sessions","Recovery week","Peak volume","Peak volume","Taper","Race week — taper"];
+const PHASES = [
+ "Build Phase 1: 11:30 to 12 hours\nTip: Learn more about swim technique drills: https://mpc.ac/MPCSwimDrills Watch the video below for a 15-minute strength workout designed to boost your endurance, enhance performance, and help prevent injuries.",
+ "Build Phase 1: 12:30 to 13 hours\nTip: Run heart rates are usually higher than bike heart rates. Train at the upper end of each training zone for your run and at the lower end for your bike.",
+ "Build Phase 1: 13:30 to 14 hours\nTip: The bike workouts can be done on an indoor trainer if you prefer. But make sure you include enough outdoor rides to get used to your race-day bike.",
+ "Active Recovery Week: 6:30 to 7 hours\nTip: In my training plans, every 4th week is an active recovery week. This gives your body a chance to recover and adapt.",
+ "Peak Phase 1: 11 to 11:30 hours\nTip: With 8 weeks to go until race day, you have your first open water swim this week. Always swim with others for safety.",
+ "Peak Phase 1: 11:30 to 12 hours\nTip: Running straight off the bike is a time-efficient way to get sessions done. It also prepares your body for the specific race-day requirements of triathlon.",
+ "Peak Phase 1: 12 to 12:30 hours\nTip: Consistency is the golden ticket. Think of each completed workout as another jelly bean in the jar. When the jar is full, you're in peak race shape.",
+ "Active Recovery Week: 6:30 to 7 hours\nTip: Don't feel you need to do all your workouts alone. If you enjoy doing club or group workouts, you can still incorporate these into your training plan.",
+ "Peak Phase 2: 12 to 12:30 hours\nTip: Need quick coach support? Try our budget-friendly Half Distance Triathlon plans on TrainingPeaks—now 20% off for a limited time! Use code HALF20 at checkout.",
+ "Peak Phase 2: 10:30 to 11 hours\nTip: Want to follow your workouts live on your devices and apps while you train? Try our affordable Half Distance Triathlon plans on TrainingPeaks—now 20% off for a limited time! Use code HALF20 at checkout.",
+ "Peak Phase 2: 8:30 to 9 hours\nTip: Pacing is a key factor for success in racing. For more on how to pace your IM 70.3 Triathlon: https://mpc.ac/HalfIRONMANPacing",
+ "Race Taper Week: 3 to 3:30 hours\nTip: Good luck for your event! We’d love to hear about your training journey and race day experience, via our Instagram, Facebook or Reviews pages."
+];
 const WEEK_NAMES = ["Week One","Week Two","Week Three","Week Four","Week Five","Week Six","Week Seven","Week Eight","Week Nine","Week Ten","Week Eleven","Week Twelve"];
 
 const WEEKS = [
-  {week:1,days:[
-    {day:"Monday",session:"Rest Day",types:[],rest:true},
-    {day:"Tuesday",session:"Ride 50mins. Aerobic pace.",types:["cycle"]},
-    {day:"Wednesday",session:"Pool swim 35mins or 1400m. Set 3.",types:["swim"],sets:[3]},
-    {day:"Thursday",session:"Run 5km. Tempo pace.",types:["run"]},
-    {day:"Friday",session:"Pool swim 30mins or 1200m. Set 2.",types:["swim"],sets:[2]},
-    {day:"Saturday",session:"Endurance Run 8km. Aerobic pace.",types:["run"]},
-    {day:"Sunday",session:"Endurance Ride 60mins. 5 x 1min Pick Ups @ 1min spin.",types:["cycle"]},
-  ]},
-  {week:2,days:[
-    {day:"Monday",session:"Rest Day",types:[],rest:true},
-    {day:"Tuesday",session:"Ride 60mins. 5 x 1min Pick Ups @ 1min spin.",types:["cycle"]},
-    {day:"Wednesday",session:"Pool swim 45mins or 1800m. Set 6.",types:["swim"],sets:[6]},
-    {day:"Thursday",session:"Run 6km. Aerobic with 4 x 40sec Pick Ups.",types:["run"]},
-    {day:"Friday",session:"Pool swim 40mins or 1600m. Set 5.",types:["swim"],sets:[5]},
-    {day:"Saturday",session:"Brick Session. Endurance Ride 90mins. Run off the bike 2km.",types:["brick"]},
-    {day:"Sunday",session:"Endurance Run 9km. Aerobic pace.",types:["run"]},
-  ]},
-  {week:3,days:[
-    {day:"Monday",session:"Rest Day",types:[],rest:true},
-    {day:"Tuesday",session:"Ride 60mins. Aerobic pace.",types:["cycle"]},
-    {day:"Wednesday",session:"Pool swim 50mins or 2000m. Set 8.",types:["swim"],sets:[8]},
-    {day:"Thursday",session:"Run 6km. Tempo pace.",types:["run"]},
-    {day:"Friday",session:"Pool Swim / Bike 45mins or 1800m. Set 7.",types:["swim","cycle"],sets:[7]},
-    {day:"Saturday",session:"Brick Session. Endurance Ride 90mins. Run off the bike 2km.",types:["brick"]},
-    {day:"Sunday",session:"Endurance Ride 70mins. 5 x 1min Pick Ups @ 1min spin.",types:["cycle"]},
-  ]},
-  {week:4,days:[
-    {day:"Monday",session:"Rest Day",types:[],rest:true},
-    {day:"Tuesday",session:"Ride 50mins. Aerobic pace.",types:["cycle"]},
-    {day:"Wednesday",session:"Pool swim 40mins or 1600m. Set 4.",types:["swim"],sets:[4]},
-    {day:"Thursday",session:"Run 6km. Aerobic pace.",types:["run"]},
-    {day:"Friday",session:"Pool swim 35mins or 1400m. Set 3.",types:["swim"],sets:[3]},
-    {day:"Saturday",session:"Endurance Run 7km. Aerobic pace.",types:["run"]},
-    {day:"Sunday",session:"Endurance Ride 60mins. Aerobic pace.",types:["cycle"]},
-  ]},
-  {week:5,days:[
-    {day:"Monday",session:"Rest Day",types:[],rest:true},
-    {day:"Tuesday",session:"Ride 60mins. 5 x 2min Hill Repeats @ 1min spin.",types:["cycle"]},
-    {day:"Wednesday",session:"Pool swim 50mins or 2000m. Set 8.",types:["swim"],sets:[8]},
-    {day:"Thursday",session:"Run 6km. Tempo pace.",types:["run"]},
-    {day:"Friday",session:"Pool Swim / Bike 45mins or 1800m. Set 7.",types:["swim","cycle"],sets:[7]},
-    {day:"Saturday",session:"Brick Session. Endurance Ride 90mins. Run off the bike 3km.",types:["brick"]},
-    {day:"Sunday",session:"Endurance Ride 80mins. Aerobic pace.",types:["cycle"]},
-  ]},
-  {week:6,days:[
-    {day:"Monday",session:"Rest Day",types:[],rest:true},
-    {day:"Tuesday",session:"Ride 60mins. 5 x 2min Hill Repeats @ 1min spin.",types:["cycle"]},
-    {day:"Wednesday",session:"Pool swim 50mins or 2000m. Set 8.",types:["swim"],sets:[8]},
-    {day:"Thursday",session:"Run 6km. Aerobic with 4 x 40sec Pick Ups.",types:["run"]},
-    {day:"Friday",session:"Pool Swim / Bike 45mins or 1800m. Set 6.",types:["swim","cycle"],sets:[6]},
-    {day:"Saturday",session:"Brick Session. Endurance Ride 100mins. Run off the bike 3km.",types:["brick"]},
-    {day:"Sunday",session:"Endurance Ride 90mins. Aerobic pace.",types:["cycle"]},
-  ]},
-  {week:7,days:[
-    {day:"Monday",session:"Rest Day",types:[],rest:true},
-    {day:"Tuesday",session:"Ride - Hills. 70mins. 3 x 3min Hill Repeats @ 1min spin.",types:["cycle"]},
-    {day:"Wednesday",session:"Pool swim 50mins or 2200m. Set 9.",types:["swim"],sets:[9]},
-    {day:"Thursday",session:"Run 9km. Aerobic with 4 x 50sec Pick Ups.",types:["run"]},
-    {day:"Friday",session:"Brick Session. Endurance Ride 60mins. Run off the bike 4km. Fast for first 1km.",types:["brick"]},
-    {day:"Saturday",session:"Race Practice Ride 120mins. Aerobic pace.",types:["cycle"]},
-    {day:"Sunday",session:"Open Water Swim 45mins or 1800m. Endurance Run 10km.",types:["swim","run"],sets:[7]},
-  ]},
-  {week:8,days:[
-    {day:"Monday",session:"Rest Day",types:[],rest:true},
-    {day:"Tuesday",session:"Ride 50mins. 5 x 1min Pick Ups @ 1min spin.",types:["cycle"]},
-    {day:"Wednesday",session:"Pool swim + Strength Training. 50mins or 2200m. Set 9.",types:["swim","strength"],sets:[9]},
-    {day:"Thursday",session:"Run 7km. Aerobic pace.",types:["run"]},
-    {day:"Friday",session:"Brick Session. Endurance Ride 60mins. Run off the bike 4km.",types:["brick"]},
-    {day:"Saturday",session:"Race Practice Ride 120mins. Aerobic pace.",types:["cycle"]},
-    {day:"Sunday",session:"Open Water Swim 40mins or 1500m. Endurance Run 7km.",types:["swim","run"],sets:[6]},
-  ]},
-  {week:9,days:[
-    {day:"Monday",session:"Rest Day",types:[],rest:true},
-    {day:"Tuesday",session:"Brick Session. Endurance Ride 60mins. Run off the bike 3km.",types:["brick"]},
-    {day:"Wednesday",session:"Pool swim 60mins or 2400m. Set 10.",types:["swim"],sets:[10]},
-    {day:"Thursday",session:"Run 9km. Aerobic with 6 x 40sec Pick Ups.",types:["run"]},
-    {day:"Friday",session:"Ride - Hills. 60mins. 3 x 3min Hill Repeats @ 1min spin.",types:["cycle"]},
-    {day:"Saturday",session:"Race Practice Ride 120mins. Aerobic pace.",types:["cycle"]},
-    {day:"Sunday",session:"Open Water Swim 40mins or 1500m. Endurance Run 10km.",types:["swim","run"],sets:[6]},
-  ]},
-  {week:10,days:[
-    {day:"Monday",session:"Rest Day",types:[],rest:true},
-    {day:"Tuesday",session:"Run 8km. Tempo pace.",types:["run"]},
-    {day:"Wednesday",session:"Pool swim 50mins or 2200m. Set 9.",types:["swim"],sets:[9]},
-    {day:"Thursday",session:"Ride - Hills. 90mins. 5 x 2min Hill Repeats @ 1min spin.",types:["cycle"]},
-    {day:"Friday",session:"Endurance Run 12km. Race pace for last 5km.",types:["run"]},
-    {day:"Saturday",session:"Brick Session. Endurance Ride 90mins. Run off the bike 5km. Fast for first 2km.",types:["brick"]},
-    {day:"Sunday",session:"Open Water Swim 50mins or 2000m.",types:["swim"],sets:[8]},
-  ]},
-  {week:11,days:[
-    {day:"Monday",session:"Rest Day",types:[],rest:true},
-    {day:"Tuesday",session:"Run 7km. Aerobic with 4 x 50sec Pick Ups.",types:["run"]},
-    {day:"Wednesday",session:"Pool swim 45mins or 1800m. Set 7.",types:["swim"],sets:[7]},
-    {day:"Thursday",session:"Ride 70mins. 4 x 1min Pick Ups @ 1min spin.",types:["cycle"]},
-    {day:"Friday",session:"Endurance Run 9km.",types:["run"]},
-    {day:"Saturday",session:"Brick Session. Endurance Ride 80mins. Run off the bike 3km.",types:["brick"]},
-    {day:"Sunday",session:"Open Water Swim 35mins or 1400m.",types:["swim"],sets:[3]},
-  ]},
-  {week:12,days:[
-    {day:"Monday",session:"Rest Day",types:[],rest:true},
-    {day:"Tuesday",session:"Run 8km. Tempo pace.",types:["run"]},
-    {day:"Wednesday",session:"Pool swim 50mins or 1800m. Set 7.",types:["swim"],sets:[7]},
-    {day:"Thursday",session:"Ride 45mins. On course if possible.",types:["cycle"]},
-    {day:"Friday",session:"Easy swim — optional. Open water or pool.",types:["swim"]},
-    {day:"Saturday",session:"Rest or gentle exercise.",types:[],rest:true},
-    {day:"Sunday",session:"Race Day! Noosa Triathlon 🏁",types:[],race:true},
-  ]},
+ {
+  "week": 1,
+  "days": [
+   {
+    "day": "Monday · Session 1",
+    "session": "Run, 48 mins",
+    "types": [
+     "run"
+    ]
+   },
+   {
+    "day": "Monday · Session 2",
+    "session": "Swim, 2200 m/yd",
+    "types": [
+     "swim"
+    ]
+   },
+   {
+    "day": "Tuesday · Session 1",
+    "session": "Bike, 55 mins",
+    "types": [
+     "cycle"
+    ]
+   },
+   {
+    "day": "Tuesday · Session 2",
+    "session": "Strength and Conditioning, 15 mins",
+    "types": [
+     "strength"
+    ]
+   },
+   {
+    "day": "Wednesday · Session 1",
+    "session": "Run, 1 hr 30mins",
+    "types": [
+     "run"
+    ]
+   },
+   {
+    "day": "Wednesday · Session 2",
+    "session": "Swim, 1800 m/yd",
+    "types": [
+     "swim"
+    ]
+   },
+   {
+    "day": "Thursday",
+    "session": "Rest Day",
+    "types": [],
+    "rest": true
+   },
+   {
+    "day": "Friday · Session 1",
+    "session": "Swim, 2400 m/yd",
+    "types": [
+     "swim"
+    ]
+   },
+   {
+    "day": "Friday · Session 2",
+    "session": "Strength and Conditioning, 15 mins",
+    "types": [
+     "strength"
+    ]
+   },
+   {
+    "day": "Saturday",
+    "session": "Bike, 2 hrs 40 mins",
+    "types": [
+     "cycle"
+    ]
+   },
+   {
+    "day": "Sunday · Session 1",
+    "session": "Bike, 2 hrs",
+    "types": [
+     "cycle"
+    ]
+   },
+   {
+    "day": "Sunday · Session 2",
+    "session": "Run Off The Bike, 30 mins",
+    "types": [
+     "brick"
+    ]
+   }
+  ]
+ },
+ {
+  "week": 2,
+  "days": [
+   {
+    "day": "Monday · Session 1",
+    "session": "Run, 52 mins",
+    "types": [
+     "run"
+    ]
+   },
+   {
+    "day": "Monday · Session 2",
+    "session": "Swim, 2400 m/yd",
+    "types": [
+     "swim"
+    ]
+   },
+   {
+    "day": "Tuesday · Session 1",
+    "session": "Bike, 1 hr",
+    "types": [
+     "cycle"
+    ]
+   },
+   {
+    "day": "Tuesday · Session 2",
+    "session": "Strength and Conditioning, 15 mins",
+    "types": [
+     "strength"
+    ]
+   },
+   {
+    "day": "Wednesday · Session 1",
+    "session": "Run, 1 hr 45 mins",
+    "types": [
+     "run"
+    ]
+   },
+   {
+    "day": "Wednesday · Session 2",
+    "session": "Swim, 1800 m/yd",
+    "types": [
+     "swim"
+    ]
+   },
+   {
+    "day": "Thursday",
+    "session": "Rest Day",
+    "types": [],
+    "rest": true
+   },
+   {
+    "day": "Friday · Session 1",
+    "session": "Swim, 2600 m/yd",
+    "types": [
+     "swim"
+    ]
+   },
+   {
+    "day": "Friday · Session 2",
+    "session": "Strength and Conditioning, 15 mins",
+    "types": [
+     "strength"
+    ]
+   },
+   {
+    "day": "Saturday",
+    "session": "Bike, 3 hrs",
+    "types": [
+     "cycle"
+    ]
+   },
+   {
+    "day": "Sunday · Session 1",
+    "session": "Bike, 2 hrs 10 mins",
+    "types": [
+     "cycle"
+    ]
+   },
+   {
+    "day": "Sunday · Session 2",
+    "session": "Run Off the Bike, 35 mins",
+    "types": [
+     "brick"
+    ]
+   }
+  ]
+ },
+ {
+  "week": 3,
+  "days": [
+   {
+    "day": "Monday · Session 1",
+    "session": "Run, 52 mins",
+    "types": [
+     "run"
+    ]
+   },
+   {
+    "day": "Monday · Session 2",
+    "session": "Swim, 2400 m/yd",
+    "types": [
+     "swim"
+    ]
+   },
+   {
+    "day": "Tuesday · Session 1",
+    "session": "Bike, 50 mins",
+    "types": [
+     "cycle"
+    ]
+   },
+   {
+    "day": "Tuesday · Session 2",
+    "session": "Strength and Conditioning, 15 mins",
+    "types": [
+     "strength"
+    ]
+   },
+   {
+    "day": "Wednesday · Session 1",
+    "session": "Run, 2 hrs",
+    "types": [
+     "run"
+    ]
+   },
+   {
+    "day": "Wednesday · Session 2",
+    "session": "Swim, 2100 m/yd",
+    "types": [
+     "swim"
+    ]
+   },
+   {
+    "day": "Thursday",
+    "session": "Rest Day",
+    "types": [],
+    "rest": true
+   },
+   {
+    "day": "Friday · Session 1",
+    "session": "Swim, 2800 m/yd",
+    "types": [
+     "swim"
+    ]
+   },
+   {
+    "day": "Friday · Session 2",
+    "session": "Strength and Conditioning, 15 mins",
+    "types": [
+     "strength"
+    ]
+   },
+   {
+    "day": "Saturday",
+    "session": "Bike, 3 hrs 20 mins",
+    "types": [
+     "cycle"
+    ]
+   },
+   {
+    "day": "Sunday · Session 1",
+    "session": "Bike, 2 hrs 20 mins",
+    "types": [
+     "cycle"
+    ]
+   },
+   {
+    "day": "Sunday · Session 2",
+    "session": "Run Off the Bike, 40 mins",
+    "types": [
+     "brick"
+    ]
+   }
+  ]
+ },
+ {
+  "week": 4,
+  "days": [
+   {
+    "day": "Monday",
+    "session": "Swim, 2000 m/yd",
+    "types": [
+     "swim"
+    ]
+   },
+   {
+    "day": "Tuesday · Session 1",
+    "session": "Run, 45 mins",
+    "types": [
+     "run"
+    ]
+   },
+   {
+    "day": "Tuesday · Session 2",
+    "session": "Strength and Conditioning, 15 mins",
+    "types": [
+     "strength"
+    ]
+   },
+   {
+    "day": "Wednesday",
+    "session": "Swim, 2000 m/yd",
+    "types": [
+     "swim"
+    ]
+   },
+   {
+    "day": "Thursday · Session 1",
+    "session": "Bike, 52 mins",
+    "types": [
+     "cycle"
+    ]
+   },
+   {
+    "day": "Thursday · Session 2",
+    "session": "Strength and Conditioning, 15 mins",
+    "types": [
+     "strength"
+    ]
+   },
+   {
+    "day": "Friday",
+    "session": "Rest Day",
+    "types": [],
+    "rest": true
+   },
+   {
+    "day": "Saturday",
+    "session": "Run, 42 mins",
+    "types": [
+     "run"
+    ]
+   },
+   {
+    "day": "Sunday",
+    "session": "Bike, 2 hrs",
+    "types": [
+     "cycle"
+    ]
+   }
+  ]
+ },
+ {
+  "week": 5,
+  "days": [
+   {
+    "day": "Monday · Session 1",
+    "session": "Run, 53 mins",
+    "types": [
+     "run"
+    ]
+   },
+   {
+    "day": "Monday · Session 2",
+    "session": "Swim, 2200 m/yd",
+    "types": [
+     "swim"
+    ]
+   },
+   {
+    "day": "Tuesday · Session 1",
+    "session": "Bike, 1 hr 3 mins",
+    "types": [
+     "cycle"
+    ]
+   },
+   {
+    "day": "Tuesday · Session 2",
+    "session": "Strength and Conditioning, 15 mins",
+    "types": [
+     "strength"
+    ]
+   },
+   {
+    "day": "Wednesday",
+    "session": "Swim, 2600 m/yd",
+    "types": [
+     "swim"
+    ]
+   },
+   {
+    "day": "Thursday · Session 1",
+    "session": "Bike, 56 mins",
+    "types": [
+     "cycle"
+    ]
+   },
+   {
+    "day": "Thursday · Session 2",
+    "session": "Run Off the Bike, 15 mins",
+    "types": [
+     "brick"
+    ]
+   },
+   {
+    "day": "Friday",
+    "session": "Rest Day",
+    "types": [],
+    "rest": true
+   },
+   {
+    "day": "Saturday · Session 1",
+    "session": "Bike, 3 hrs",
+    "types": [
+     "cycle"
+    ]
+   },
+   {
+    "day": "Saturday · Session 2",
+    "session": "Run Off the Bike, 30 mins",
+    "types": [
+     "brick"
+    ]
+   },
+   {
+    "day": "Sunday · Session 1",
+    "session": "Run, 1 hr 30 mins",
+    "types": [
+     "run"
+    ]
+   },
+   {
+    "day": "Sunday · Session 2",
+    "session": "Open Water Swim, 1500 m/yd",
+    "types": [
+     "swim"
+    ]
+   }
+  ]
+ },
+ {
+  "week": 6,
+  "days": [
+   {
+    "day": "Monday · Session 1",
+    "session": "Run, 58 mins",
+    "types": [
+     "run"
+    ]
+   },
+   {
+    "day": "Monday · Session 2",
+    "session": "Swim, 2200 m/yd",
+    "types": [
+     "swim"
+    ]
+   },
+   {
+    "day": "Tuesday · Session 1",
+    "session": "Bike, 57 mins",
+    "types": [
+     "cycle"
+    ]
+   },
+   {
+    "day": "Tuesday · Session 2",
+    "session": "Strength and Conditioning, 15 mins",
+    "types": [
+     "strength"
+    ]
+   },
+   {
+    "day": "Wednesday",
+    "session": "Swim, 2600 m/yd",
+    "types": [
+     "swim"
+    ]
+   },
+   {
+    "day": "Thursday · Session 1",
+    "session": "Bike, 1 hr 1 min",
+    "types": [
+     "cycle"
+    ]
+   },
+   {
+    "day": "Thursday · Session 2",
+    "session": "Run Off the Bike, 15 mins",
+    "types": [
+     "brick"
+    ]
+   },
+   {
+    "day": "Friday",
+    "session": "Rest Day",
+    "types": [],
+    "rest": true
+   },
+   {
+    "day": "Saturday · Session 1",
+    "session": "Bike, 3 hrs",
+    "types": [
+     "cycle"
+    ]
+   },
+   {
+    "day": "Saturday · Session 2",
+    "session": "Run Off the Bike, 30 mins",
+    "types": [
+     "brick"
+    ]
+   },
+   {
+    "day": "Sunday · Session 1",
+    "session": "Run, 1 hr 35 mins",
+    "types": [
+     "run"
+    ]
+   },
+   {
+    "day": "Sunday · Session 2",
+    "session": "Open Water Swim, 2200 m/yd",
+    "types": [
+     "swim"
+    ]
+   }
+  ]
+ },
+ {
+  "week": 7,
+  "days": [
+   {
+    "day": "Monday · Session 1",
+    "session": "Bike, 1 hr",
+    "types": [
+     "cycle"
+    ]
+   },
+   {
+    "day": "Monday · Session 2",
+    "session": "Swim, 2400 m/yd",
+    "types": [
+     "swim"
+    ]
+   },
+   {
+    "day": "Tuesday · Session 1",
+    "session": "Run, 1 hr 3 mins",
+    "types": [
+     "run"
+    ]
+   },
+   {
+    "day": "Tuesday · Session 2",
+    "session": "Strength and Conditioning, 15 mins",
+    "types": [
+     "strength"
+    ]
+   },
+   {
+    "day": "Wednesday",
+    "session": "Swim, 2600 m/yd",
+    "types": [
+     "swim"
+    ]
+   },
+   {
+    "day": "Thursday · Session 1",
+    "session": "Bike, 1 hr 6 mins",
+    "types": [
+     "cycle"
+    ]
+   },
+   {
+    "day": "Thursday · Session 2",
+    "session": "Run Off the Bike, 15 mins",
+    "types": [
+     "brick"
+    ]
+   },
+   {
+    "day": "Friday",
+    "session": "Rest Day",
+    "types": [],
+    "rest": true
+   },
+   {
+    "day": "Saturday · Session 1",
+    "session": "Bike, 3 hrs",
+    "types": [
+     "cycle"
+    ]
+   },
+   {
+    "day": "Saturday · Session 2",
+    "session": "Run Off the Bike, 30 mins",
+    "types": [
+     "brick"
+    ]
+   },
+   {
+    "day": "Sunday · Session 1",
+    "session": "Run, 1 hr 40 mins",
+    "types": [
+     "run"
+    ]
+   },
+   {
+    "day": "Sunday · Session 2",
+    "session": "Open Water Swim, 2400 m/yd",
+    "types": [
+     "swim"
+    ]
+   }
+  ]
+ },
+ {
+  "week": 8,
+  "days": [
+   {
+    "day": "Monday",
+    "session": "Rest Day",
+    "types": [],
+    "rest": true
+   },
+   {
+    "day": "Tuesday",
+    "session": "Bike, 51 mins 30 secs",
+    "types": [
+     "cycle"
+    ]
+   },
+   {
+    "day": "Wednesday · Session 1",
+    "session": "Swim, 2100 m/yd",
+    "types": [
+     "swim"
+    ]
+   },
+   {
+    "day": "Wednesday · Session 2",
+    "session": "Strength and Conditioning, 15 mins",
+    "types": [
+     "strength"
+    ]
+   },
+   {
+    "day": "Thursday",
+    "session": "Run, 35 mins",
+    "types": [
+     "run"
+    ]
+   },
+   {
+    "day": "Friday",
+    "session": "Strength and Conditioning, 15 mins",
+    "types": [
+     "strength"
+    ]
+   },
+   {
+    "day": "Saturday · Session 1",
+    "session": "Bike, 2 hrs",
+    "types": [
+     "cycle"
+    ]
+   },
+   {
+    "day": "Saturday · Session 2",
+    "session": "Run Off the Bike, 1 hr",
+    "types": [
+     "brick"
+    ]
+   },
+   {
+    "day": "Sunday",
+    "session": "Open Water Swim, 2000 m/yd",
+    "types": [
+     "swim"
+    ]
+   }
+  ]
+ },
+ {
+  "week": 9,
+  "days": [
+   {
+    "day": "Monday · Session 1",
+    "session": "Run, 52 mins",
+    "types": [
+     "run"
+    ]
+   },
+   {
+    "day": "Monday · Session 2",
+    "session": "Swim, 2000 m/yd",
+    "types": [
+     "swim"
+    ]
+   },
+   {
+    "day": "Tuesday · Session 1",
+    "session": "Bike, 1 hr 2 mins",
+    "types": [
+     "cycle"
+    ]
+   },
+   {
+    "day": "Tuesday · Session 2",
+    "session": "Run Off the Bike, 15 mins",
+    "types": [
+     "brick"
+    ]
+   },
+   {
+    "day": "Wednesday",
+    "session": "Swim, 2600 m/yd",
+    "types": [
+     "swim"
+    ]
+   },
+   {
+    "day": "Thursday · Session 1",
+    "session": "Bike, 1 hr 30 mins",
+    "types": [
+     "cycle"
+    ]
+   },
+   {
+    "day": "Thursday · Session 2",
+    "session": "Strength and Conditioning, 15 mins",
+    "types": [
+     "strength"
+    ]
+   },
+   {
+    "day": "Friday",
+    "session": "Rest Day",
+    "types": [],
+    "rest": true
+   },
+   {
+    "day": "Saturday · Session 1",
+    "session": "Bike, 2 hrs 48 mins",
+    "types": [
+     "cycle"
+    ]
+   },
+   {
+    "day": "Saturday · Session 2",
+    "session": "Run Off the Bike, 30 mins",
+    "types": [
+     "brick"
+    ]
+   },
+   {
+    "day": "Sunday · Session 1",
+    "session": "Run, 1 hr 30 mins",
+    "types": [
+     "run"
+    ]
+   },
+   {
+    "day": "Sunday · Session 2",
+    "session": "Open Water Swim, 2800 m/yd",
+    "types": [
+     "swim"
+    ]
+   }
+  ]
+ },
+ {
+  "week": 10,
+  "days": [
+   {
+    "day": "Monday · Session 1",
+    "session": "Run, 43 mins",
+    "types": [
+     "run"
+    ]
+   },
+   {
+    "day": "Monday · Session 2",
+    "session": "Swim, 1800 m/yd",
+    "types": [
+     "swim"
+    ]
+   },
+   {
+    "day": "Tuesday · Session 1",
+    "session": "Bike, 50 mins",
+    "types": [
+     "cycle"
+    ]
+   },
+   {
+    "day": "Tuesday · Session 2",
+    "session": "Run Off the Bike, 15 mins",
+    "types": [
+     "brick"
+    ]
+   },
+   {
+    "day": "Wednesday",
+    "session": "Swim, 2600 m/yd",
+    "types": [
+     "swim"
+    ]
+   },
+   {
+    "day": "Thursday · Session 1",
+    "session": "Bike, 1 hr 30 mins",
+    "types": [
+     "cycle"
+    ]
+   },
+   {
+    "day": "Thursday · Session 2",
+    "session": "Strength and Conditioning, 15 mins",
+    "types": [
+     "strength"
+    ]
+   },
+   {
+    "day": "Friday",
+    "session": "Rest Day",
+    "types": [],
+    "rest": true
+   },
+   {
+    "day": "Saturday · Session 1",
+    "session": "Bike, 2 hrs 2 mins",
+    "types": [
+     "cycle"
+    ]
+   },
+   {
+    "day": "Saturday · Session 2",
+    "session": "Run Off the Bike, 30 mins",
+    "types": [
+     "brick"
+    ]
+   },
+   {
+    "day": "Sunday · Session 1",
+    "session": "Run, 1 hr 30 mins",
+    "types": [
+     "run"
+    ]
+   },
+   {
+    "day": "Sunday · Session 2",
+    "session": "Open Water Swim, 3000 m/yd",
+    "types": [
+     "swim"
+    ]
+   }
+  ]
+ },
+ {
+  "week": 11,
+  "days": [
+   {
+    "day": "Monday · Session 1",
+    "session": "Swim, 1900 m/yd",
+    "types": [
+     "swim"
+    ]
+   },
+   {
+    "day": "Monday · Session 2",
+    "session": "Strength and Conditioning, 15 mins",
+    "types": [
+     "strength"
+    ]
+   },
+   {
+    "day": "Tuesday · Session 1",
+    "session": "Bike, 42:30 mins",
+    "types": [
+     "cycle"
+    ]
+   },
+   {
+    "day": "Tuesday · Session 2",
+    "session": "Run Off the Bike, 15 mins",
+    "types": [
+     "brick"
+    ]
+   },
+   {
+    "day": "Wednesday",
+    "session": "Swim, 2400 m/yd",
+    "types": [
+     "swim"
+    ]
+   },
+   {
+    "day": "Thursday · Session 1",
+    "session": "Run, 38 mins",
+    "types": [
+     "run"
+    ]
+   },
+   {
+    "day": "Thursday · Session 2",
+    "session": "Strength and Conditioning, 15 mins",
+    "types": [
+     "strength"
+    ]
+   },
+   {
+    "day": "Friday",
+    "session": "Rest Day",
+    "types": [],
+    "rest": true
+   },
+   {
+    "day": "Saturday · Session 1",
+    "session": "Bike, 1 hr 46 mins",
+    "types": [
+     "cycle"
+    ]
+   },
+   {
+    "day": "Saturday · Session 2",
+    "session": "Run Off the Bike, 30 mins",
+    "types": [
+     "brick"
+    ]
+   },
+   {
+    "day": "Sunday · Session 1",
+    "session": "Run, 45 mins",
+    "types": [
+     "run"
+    ]
+   },
+   {
+    "day": "Sunday · Session 2",
+    "session": "Open Water Swim, 2800 m/yd",
+    "types": [
+     "swim"
+    ]
+   }
+  ]
+ },
+ {
+  "week": 12,
+  "days": [
+   {
+    "day": "Monday",
+    "session": "Rest Day",
+    "types": [],
+    "rest": true
+   },
+   {
+    "day": "Tuesday",
+    "session": "Bike, 35 mins",
+    "types": [
+     "cycle"
+    ]
+   },
+   {
+    "day": "Wednesday · Session 1",
+    "session": "Run, 30 mins",
+    "types": [
+     "run"
+    ]
+   },
+   {
+    "day": "Wednesday · Session 2",
+    "session": "Swim, 1800 m/yd",
+    "types": [
+     "swim"
+    ]
+   },
+   {
+    "day": "Thursday",
+    "session": "Run, 30 mins",
+    "types": [
+     "run"
+    ]
+   },
+   {
+    "day": "Friday · Session 1",
+    "session": "Bike, 30 mins",
+    "types": [
+     "cycle"
+    ]
+   },
+   {
+    "day": "Friday · Session 2",
+    "session": "Open Water Swim, 1500 m/yd",
+    "types": [
+     "swim"
+    ]
+   },
+   {
+    "day": "Saturday",
+    "session": "Rest Day",
+    "types": [],
+    "rest": true
+   },
+   {
+    "day": "Sunday",
+    "session": "Race Day! 1.2 mi swim, 56 mi bike, 13.1 mi run 🏁",
+    "types": [],
+    "race": true
+   }
+  ]
+ }
 ];
 
-const SWIM_SETS = {
-  1:{dist:"1000m",detail:"200m WU → 4×50m drills @20s → 4×100m @20s → 200m CD"},
-  2:{dist:"1200m",detail:"200m WU → 6×50m drills @20s → 5×100m @20s → 200m CD"},
-  3:{dist:"1400m",detail:"300m WU → 6×50m drills @20s → 6×100m @20s → 200m CD"},
-  4:{dist:"1600m",detail:"200m WU → 6×50m drills @15s → 3×(100m @20s + 200m @20s) → 200m CD"},
-  5:{dist:"1600m",detail:"200m WU → 6×50m drills @10s → 6×(100m @10s + 50m @10s) → 200m CD"},
-  6:{dist:"1800m",detail:"200m WU → 4×50m drills @10s → 3×(100m @10s + 200m @30s) → 1×300m → 200m CD"},
-  7:{dist:"1800m",detail:"200m WU → 4×50m drills @15s → 6×(50m FAST @15s + 100m @20s) → 1×200m → 300m CD"},
-  8:{dist:"2000m",detail:"200m WU → 4×50m drills @15s → 4×(50m @10s + 100m @15s) → 2×200m @20s → 1×400m → 200m CD"},
-  9:{dist:"2200m",detail:"200m WU → 4×50m drills @10s → 2×(50m FAST + 100m @15s) → 3×100m FAST @15s → 1×800m → 4×50m drills → 200m CD"},
-  10:{dist:"2400m",detail:"200m WU → 4×50m drills @10s → 2×200m @15s → 1×800m → 5×100m @15s → 300m CD"},
-};
+const SWIM_SETS = {};
 
 const GUIDES = {
-  swim:{title:"Swimming Guide",color:"var(--swim)",sections:[
-    {h:"How a pool session works",p:"Each session has a warm-up (WU), drills, a main set, and cool-down (CD). Effort: WU = 5/10, drills = 6–7/10, main set = 8/10, FAST sections = 9.5/10. If you finish early, add more WU/CD. If short on time, trim the main set — always keep WU and CD."},
-    {h:"Drill 1 — Catch Up",p:"Using a pull buoy, swim freestyle and let the returning arm's thumb meet the opposite thumb stretched out front before switching. This encourages glide and slows the stroke. Do as much as possible for 50m, then freestyle the rest."},
-    {h:"Drill 2 — Fingertip Drag / High Elbows",p:"As your arm exits the water, keep your elbow high and pointed skyward, letting fingertips skim the water surface as the arm swings forward. Also called Finger Trail. You can use a pull buoy or flippers with either drill."},
-    {h:"Open water swims",p:"From week 7 onward, open water swims appear. If you can't access open water weekly, arrange at least 1–2 sessions before race day. Race day should never be your first open water experience."},
-    {h:"All 10 swim sets",sets:true},
-  ]},
-  cycle:{title:"Cycling Guide",color:"var(--cycle)",sections:[
-    {h:"Endurance / aerobic rides",p:"The majority of your riding. Effort 6/10 — you should be able to hold a full conversation. A specific duration is always given."},
-    {h:"Pick Ups (PU)",p:"Increase effort ~15% above aerobic pace, to around 8/10. Inserted mid-ride after warm-up. After each PU, spin easy (little resistance) for 1 minute to recover."},
-    {h:"Hill Repeats",p:"Build cycling power. Can be done indoors or outdoors. Climb for the specified time at 9/10 effort, cadence ~75 rpm — it should feel like a grind. Spin back down to recover, then repeat."},
-    {h:"Race Practice Rides",p:"Should be done outdoors on a hilly course. The Noosa Olympic course has a steep 2km climb 10km in — these hill sessions prepare you for exactly that."},
-    {h:"Reading a ride session",p:'Example: "60mins at 20mins, 5 x 2min Hill Repeats @ 1min spin" — ride 20 mins aerobic, then do 2 min hill repeat + 1 min spin, repeat 5 times (15 mins), then ride easy for the remaining 25 mins.'},
-  ]},
-  run:{title:"Running Guide",color:"var(--run)",sections:[
-    {h:"Endurance / aerobic run",p:"Easy running — full conversation possible, should feel easy. Effort 5–6/10. Goal is adaptation so you can keep building volume."},
-    {h:"Tempo pace",p:"Faster than aerobic, but short sentences still possible. Effort 7/10. Builds lactate threshold and race pace fitness."},
-    {h:"Run with Pick Ups",p:"Done in the last 5–10 mins of an aerobic session. Short, fast strides with high leg turnover — stand tall, short steps. Walk or slow jog between repeats to bring heart rate down. Effort 8/10, not a full sprint."},
-  ]},
-  brick:{title:"Brick Session Guide",color:"var(--brick)",sections:[
-    {h:"What is a brick session?",p:"A key triathlon training tool — also called a transition session. You ride for the specified duration, then immediately transition to a run."},
-    {h:"Why do them?",p:"The switch from cycling to running feels uncomfortable at first as your legs adjust. The more you practice, the easier race day becomes."},
-    {h:"Fast-start runs",p:"Some brick sessions note 'fast for first 1–2km'. This simulates race conditions. Practice this — don't hold back."},
-    {h:"Transition tips",p:"Keep gear organised and laid out in advance. Practice: dismount → rack bike → change shoes → run. Every second counts in a race transition."},
-  ]},
-  strength:{title:"Strength Guide",color:"var(--strength)",sections:[
-    {h:"When it appears",p:"Strength training is paired with your pool swim in Week 8 — an active recovery week. Goal is to maintain muscle function without heavy training load."},
-    {h:"What to focus on",p:"Core stability, hip strength, and shoulder stability are most valuable for triathletes. Planks, glute bridges, single-leg squats, and band pull-aparts complement your triathlon training."},
-    {h:"Keep it light",p:"During training weeks, strength should be moderate — not a max gym day. Leave enough in the tank for your key swim, ride, and run sessions."},
-  ]},
+ "swim": {
+  "title": "Swimming Guide",
+  "color": "var(--swim)",
+  "sections": [
+   {
+    "h": "Key",
+    "p": "FS: freestyle. PULL: freestyle with pull-buoy. KICK: kick with float. DRILL: your choice of technique drill. BUILD: each rep slightly faster than the last."
+   },
+   {
+    "h": "Heart rate zones (% of max)",
+    "p": "Z1 Easy 68–73%. Z2 Steady 73–80%. Z3 Moderately hard 80–87%. Z4 Threshold 87–93%. Z5 VO2 max 93–100%."
+   }
+  ]
+ },
+ "run": {
+  "title": "Running Guide",
+  "color": "var(--run)",
+  "sections": [
+   {
+    "h": "Heart rate zones (% of max)",
+    "p": "Z1 Easy 68–73%. Z2 Steady 73–80%. Z3 Moderately hard 80–87%. Z4 Threshold 87–93%. Z5 VO2 max 93–100%."
+   },
+   {
+    "h": "Heart rate tip",
+    "p": "Train at the upper end of each zone for running."
+   }
+  ]
+ },
+ "cycle": {
+  "title": "Cycling Guide",
+  "color": "var(--cycle)",
+  "sections": [
+   {
+    "h": "Heart rate zones (% of max)",
+    "p": "Z1 Easy 68–73%. Z2 Steady 73–80%. Z3 Moderately hard 80–87%. Z4 Threshold 87–93%. Z5 VO2 max 93–100%."
+   },
+   {
+    "h": "Heart rate tip",
+    "p": "Train at the lower end of each zone on the bike."
+   }
+  ]
+ },
+ "brick": {
+  "title": "Run Off The Bike",
+  "color": "var(--brick)",
+  "sections": [
+   {
+    "h": "Why",
+    "p": "Running straight off the bike prepares you for race day."
+   },
+   {
+    "h": "Heart rate zones (% of max)",
+    "p": "Z1 Easy 68–73%. Z2 Steady 73–80%. Z3 Moderately hard 80–87%. Z4 Threshold 87–93%. Z5 VO2 max 93–100%."
+   }
+  ]
+ },
+ "strength": {
+  "title": "Strength and Conditioning",
+  "color": "var(--accent)",
+  "sections": [
+   {
+    "h": "Sessions",
+    "p": "Short 15 minute sessions to aid endurance and help prevent injury."
+   }
+  ]
+ }
 };
 
 let state = {};
-try { state = JSON.parse(localStorage.getItem("tritrack_v3")||"{}"); } catch(e) {}
+try { state = JSON.parse(localStorage.getItem("tritrack_v4")||"{}"); } catch(e) {}
 let currentWeek = 0;
 
-function save() { try { localStorage.setItem("tritrack_v3", JSON.stringify(state)); } catch(e) {} }
+function save() { try { localStorage.setItem("tritrack_v4", JSON.stringify(state)); } catch(e) {} }
 function key(w,d) { return `w${w}d${d}`; }
 function sessionsDone(wi) { return WEEKS[wi].days.filter((d,i)=>!d.rest&&!d.race&&state[key(wi,i)]).length; }
 function sessionsTotal(wi) { return WEEKS[wi].days.filter(d=>!d.rest&&!d.race).length; }
@@ -1133,15 +2058,15 @@ function renderWeek(wi) {
   document.getElementById("wstat-pct").textContent = pct+"%";
 
   const badges = {swim:"Swim",run:"Run",cycle:"Cycle",brick:"Brick",strength:"Strength"};
-  document.getElementById("days-list").innerHTML = w.days.map((d,di)=>{
+  const cards = w.days.map((d,di)=>{
     const k = key(wi,di);
     const checked = state[k]||false;
-    if (d.rest) return `<div class="day-card is-rest"><div class="day-name">${d.day}</div><div class="day-session rest-text">${d.session}</div></div>`;
-    if (d.race) return `<div class="day-card is-race"><div class="day-name">${d.day}</div><div class="day-session" style="font-family:var(--font-head);font-size:18px;font-weight:800;color:var(--cycle);">${d.session}</div></div>`;
+    if (d.rest) return `<div class="day-card is-rest"><div class="day-name">${d.day.split(" · ").pop()}</div><div class="day-session rest-text">${d.session}</div></div>`;
+    if (d.race) return `<div class="day-card is-race"><div class="day-name">${d.day.split(" · ").pop()}</div><div class="day-session" style="font-family:var(--font-head);font-size:18px;font-weight:800;color:var(--cycle);">${d.session}</div></div>`;
     return `<div class="day-card${checked?" is-done":""}" onclick="openSession(${wi},${di})" style="cursor:pointer;">
       <div class="day-top">
         <div style="flex:1">
-          <div class="day-name">${d.day}</div>
+          <div class="day-name">${d.day.split(" · ").pop()}</div>
           <div class="day-session">${d.session}</div>
         </div>
         <button class="check-circle${checked?" done":""}" onclick="event.stopPropagation();toggle(${wi},${di})">
@@ -1150,7 +2075,18 @@ function renderWeek(wi) {
       </div>
       ${d.types.length?`<div class="day-badges">${d.types.map(t=>`<span class="badge badge-${t}" onclick="event.stopPropagation();openGuide('${t}')">${badges[t]} <span class="badge-info">&#9432;</span></span>`).join("")}</div>`:""}
     </div>`;
-  }).join("");
+  });
+  // Put sessions that share a day inside one highlighted box
+  const groups = [];
+  w.days.forEach((d,i)=>{
+    const name = d.day.split(" · ")[0];
+    const last = groups[groups.length-1];
+    if (last && last.name===name) last.cards.push(cards[i]);
+    else groups.push({name, cards:[cards[i]]});
+  });
+  document.getElementById("days-list").innerHTML = groups.map(g=>g.cards.length>1
+    ? `<div class="day-group"><div class="day-group-name">${g.name}</div>${g.cards.join("")}</div>`
+    : g.cards[0]).join("");
 }
 
 function toggle(wi,di) {
@@ -1244,88 +2180,853 @@ setInterval(updateClock, 1000); // repeat every 1000ms = 1 second
 // Each entry has: title, effort (how hard), duration (how long), detail (breakdown),
 // and optionally durationMins (used to set the countdown/countup timer).
 const SESSION_DETAILS = {
-  // WEEK 1
-  "w0d1":{title:"Ride — 50mins Aerobic",effort:"6/10 — easy conversation pace",duration:"50 minutes",durationMins:50,detail:"Warm up for 5 mins at very easy pace, then settle into a steady aerobic effort. You should be able to hold a full conversation the whole ride. Focus on smooth pedalling cadence (~85–95 rpm). Last 5 mins cool down easy."},
-  "w0d2":{title:"Pool Swim — Set 3 · 1400m",effort:"WU 5/10 → Drills 7/10 → Main 8/10 → CD 5/10",duration:"35 minutes or 1400m",durationMins:35,detail:"<b>Set 3 breakdown:</b><br>300m Warm-Up (easy freestyle)<br>6×50m Drills @20s rest (Catch-Up or Fingertip Drag)<br>6×100m @20s rest (main set, effort 8/10)<br>200m Cool-Down (easy)<br><br>Focus on long strokes and breathing every 3 strokes."},
-  "w0d3":{title:"Run — 5km Tempo",effort:"7/10 — short sentences possible, breathing audible",duration:"~25–30 minutes",durationMins:28,detail:"Warm up 5 mins walking/easy jog. Then hold tempo pace — comfortably hard, not a sprint. You should be able to say a few words but not chat. 5 mins cool-down walk at the end. Good for building lactate threshold."},
-  "w0d4":{title:"Pool Swim — Set 2 · 1200m",effort:"WU 5/10 → Drills 7/10 → Main 8/10 → CD 5/10",duration:"30 minutes or 1200m",durationMins:30,detail:"<b>Set 2 breakdown:</b><br>200m Warm-Up<br>6×50m Drills @20s rest<br>5×100m @20s rest (main set)<br>200m Cool-Down<br><br>Keep strokes controlled and consistent throughout."},
-  "w0d5":{title:"Endurance Run — 8km Aerobic",effort:"5–6/10 — full conversation possible, very comfortable",duration:"~45–55 minutes",durationMins:50,detail:"Easy aerobic run. Heart rate should stay in zone 2 the whole time. If you feel like going faster, hold back — the goal is time on feet and building aerobic base. Run to feel, not pace."},
-  "w0d6":{title:"Endurance Ride — 60mins with Pick Ups",effort:"Base 6/10 → Pick Ups 8/10",duration:"60 minutes",durationMins:60,detail:"Ride aerobic for the first 20 mins to warm up. Then do 5×1min Pick Ups: increase effort ~15% above aerobic for 1 min, then spin easy (low resistance) for 1 min to recover. Repeat 5 times. Finish the remainder of the 60 mins at easy aerobic pace."},
-  // WEEK 2
-  "w1d1":{title:"Ride — 60mins with Pick Ups",effort:"Base 6/10 → Pick Ups 8/10",duration:"60 minutes",durationMins:60,detail:"Warm up for 15–20 mins aerobic. Then 5×1min Pick Ups at effort 8/10 with 1min easy spin between each. Finish the ride at aerobic pace. Focus on keeping high cadence during the Pick Ups."},
-  "w1d2":{title:"Pool Swim — Set 6 · 1800m",effort:"WU 5/10 → Drills 7/10 → Main 8/10 → CD 5/10",duration:"45 minutes or 1800m",durationMins:45,detail:"<b>Set 6 breakdown:</b><br>200m WU → 4×50m Drills @10s → 3×(100m @10s + 200m @30s) → 1×300m → 200m CD<br><br>The 300m at the end is a strong sustained effort — treat it as a mini time trial."},
-  "w1d3":{title:"Run — 6km Aerobic with 4×40sec Pick Ups",effort:"Base 5–6/10 → Pick Ups 8/10",duration:"~35–40 minutes",durationMins:38,detail:"Run easy aerobic for the first 4–5km. In the last 1–2km, do 4×40sec Pick Ups: high leg turnover, stand tall, short fast steps. Walk or easy jog between each to recover heart rate. Not a full sprint — effort 8/10."},
-  "w1d4":{title:"Pool Swim — Set 5 · 1600m",effort:"WU 5/10 → Drills 7/10 → Main 8/10 → CD 5/10",duration:"40 minutes or 1600m",durationMins:40,detail:"<b>Set 5 breakdown:</b><br>200m WU → 6×50m Drills @10s → 6×(100m @10s + 50m @10s) → 200m CD<br><br>The alternating 100m+50m structure builds rhythm and teaches pace control."},
-  "w1d5":{title:"Brick Session — 90min Ride + 2km Run",effort:"Ride 6/10 → Run off bike 7/10",duration:"90 minutes ride + ~12min run",durationMins:102,detail:"<b>Brick session:</b> Ride 90 mins at aerobic pace, then immediately transition to a 2km run. Your legs will feel heavy — that's normal and exactly what you're training for. Layout your run gear before you start. Aim to be off the bike and running within 60–90 seconds."},
-  "w1d6":{title:"Endurance Run — 9km Aerobic",effort:"5–6/10 — conversational easy pace",duration:"~50–60 minutes",durationMins:55,detail:"Long easy run. Keep it comfortable throughout — heart rate zone 2. Focus on running form: upright posture, relaxed arms, midfoot strike. Fuel with water if it's warm. This run builds your aerobic base for the race."},
-  // WEEK 3
-  "w2d1":{title:"Ride — 60mins Aerobic",effort:"6/10 — easy conversational pace",duration:"60 minutes",durationMins:60,detail:"Steady aerobic ride. Cadence 85–95 rpm. No spikes in effort — stay controlled throughout. Great opportunity to practice nutrition: take a gel or snack at the 30 min mark."},
-  "w2d2":{title:"Pool Swim — Set 8 · 2000m",effort:"WU 5/10 → Drills 7/10 → Main 8–9/10",duration:"50 minutes or 2000m",durationMins:50,detail:"<b>Set 8 breakdown:</b><br>200m WU → 4×50m Drills @15s → 4×(50m @10s + 100m @15s) → 2×200m @20s → 1×400m → 200m CD<br><br>The 400m near the end is your biggest challenge — pace yourself in the first 200m or you'll blow up."},
-  "w2d3":{title:"Run — 6km Tempo",effort:"7/10 — comfortably hard",duration:"~28–35 minutes",durationMins:32,detail:"5 min easy warm-up jog. Hold tempo pace for the main run. This should feel like a sustained hard effort — you can speak a short sentence but not chat. Cool down with 5 min easy walk/jog."},
-  "w2d4":{title:"Pool Swim / Bike — Set 7 · 1800m",effort:"Swim WU 5/10 → Main 8/10 | Bike 6/10",duration:"45 minutes or 1800m",durationMins:45,detail:"<b>Set 7 breakdown:</b><br>200m WU → 4×50m Drills @15s → 6×(50m FAST @15s + 100m @20s) → 1×200m → 300m CD<br><br>The FAST 50m reps should feel like a near-sprint — push hard, then settle into the 100m. Good for open water surge training."},
-  "w2d5":{title:"Brick Session — 90min Ride + 2km Run",effort:"Ride 6/10 → Run 7/10",duration:"90 minutes ride + ~12min run",durationMins:102,detail:"Same structure as last week. Practice your transition again — the more you repeat it, the smoother race day will be. After the ride, run 2km at a solid effort. Try to negative split (second km faster than first)."},
-  "w2d6":{title:"Endurance Ride — 70mins with Pick Ups",effort:"Base 6/10 → Pick Ups 8/10",duration:"70 minutes",durationMins:70,detail:"Aerobic ride for 20 mins warm-up. Then 5×1min Pick Ups with 1min easy spin recovery between each. Finish the remaining time at aerobic pace. Focus on smooth transitions between efforts — no mashing the pedals."},
-  // WEEK 4 (Recovery)
-  "w3d1":{title:"Ride — 50mins Aerobic (Recovery)",effort:"5–6/10 — deliberately easy",duration:"50 minutes",durationMins:50,detail:"Recovery week — keep this genuinely easy. Resist the urge to push. The goal is to let your body absorb the previous 3 weeks of training. Cadence 90+ rpm, very low resistance if indoors."},
-  "w3d2":{title:"Pool Swim — Set 4 · 1600m (Recovery)",effort:"6–7/10 — moderate, no all-out efforts",duration:"40 minutes or 1600m",durationMins:40,detail:"<b>Set 4 breakdown:</b><br>200m WU → 6×50m Drills @15s → 3×(100m @20s + 200m @20s) → 200m CD<br><br>Recovery week — keep the main set at a comfortable pace. Focus on technique over speed."},
-  "w3d3":{title:"Run — 6km Aerobic (Recovery)",effort:"5/10 — very easy",duration:"~35–40 minutes",durationMins:38,detail:"Easy aerobic run. If your legs feel tired from the last 3 weeks, that's normal — this run helps flush them out. No tempo, no pickups. Just easy, enjoyable running."},
-  "w3d4":{title:"Pool Swim — Set 3 · 1400m (Recovery)",effort:"5–7/10 — easy to moderate",duration:"35 minutes or 1400m",durationMins:35,detail:"<b>Set 3 breakdown:</b><br>300m WU → 6×50m Drills @20s → 6×100m @20s → 200m CD<br><br>Focus on long smooth strokes, good rotation, and relaxed breathing. A quality easy session."},
-  "w3d5":{title:"Endurance Run — 7km Aerobic (Recovery)",effort:"5/10 — conversational easy",duration:"~40–48 minutes",durationMins:44,detail:"Easy recovery long run. Keep heart rate in zone 1–2. You should feel refreshed after this — if not, you may be going too hard. Enjoy the run and reset mentally for the big weeks ahead."},
-  "w3d6":{title:"Endurance Ride — 60mins Aerobic (Recovery)",effort:"5–6/10 — easy",duration:"60 minutes",durationMins:60,detail:"Final session of recovery week. Stay aerobic the whole time — no pickups or efforts this week. Use this ride to check your bike fit and ensure everything feels good before the race-specific phase begins."},
-  // WEEK 5
-  "w4d1":{title:"Ride — 60mins with Hill Repeats",effort:"Aerobic 6/10 → Hills 9/10",duration:"60 minutes",durationMins:60,detail:"Ride aerobic for 20 mins to warm up. Then 5×2min Hill Repeats: climb hard for 2 mins at 9/10 effort, cadence ~75 rpm (grinding is OK). Spin back down easy for 1 min recovery. Repeat 5 times. Ride easy for the remainder."},
-  "w4d2":{title:"Pool Swim — Set 8 · 2000m",effort:"WU 5/10 → Main 8/10 → FAST 9.5/10",duration:"50 minutes or 2000m",durationMins:50,detail:"<b>Set 8 breakdown:</b><br>200m WU → 4×50m Drills @15s → 4×(50m @10s + 100m @15s) → 2×200m @20s → 1×400m → 200m CD<br><br>Push the 400m finish. It's your longest continuous swim yet — find a rhythm and hang on."},
-  "w4d3":{title:"Run — 6km Tempo",effort:"7/10",duration:"~28–35 minutes",durationMins:32,detail:"5 min warm-up. Tempo effort for the full 6km — comfortably hard, audible breathing. 5 min cool-down. This is the cornerstone of your run fitness — consistency here pays off on race day."},
-  "w4d4":{title:"Pool Swim / Bike — Set 7 · 1800m",effort:"Swim 8/10 | Bike 6/10",duration:"45 minutes",durationMins:45,detail:"<b>Set 7 breakdown:</b><br>200m WU → 4×50m Drills @15s → 6×(50m FAST @15s + 100m @20s) → 1×200m → 300m CD<br><br>If combining with a bike, do the swim first then transition straight to a 20–30 min aerobic spin."},
-  "w4d5":{title:"Brick Session — 90min Ride + 3km Run",effort:"Ride 6/10 → Run 7–8/10",duration:"90 minutes ride + ~18min run",durationMins:108,detail:"Longer brick this week — 3km run off the bike. Your legs will adapt faster each time. Practice your full transition. Aim to run the 3km at a strong but controlled pace — similar to race effort."},
-  "w4d6":{title:"Endurance Ride — 80mins Aerobic",effort:"6/10 — steady aerobic",duration:"80 minutes",durationMins:80,detail:"Longest solo ride so far. Stay aerobic the whole time — no efforts. Focus on fuel and hydration practice: take on fluids every 20 mins, practice eating on the bike if you plan to race with nutrition."},
-  // WEEK 6
-  "w5d1":{title:"Ride — 60mins with Hill Repeats",effort:"Aerobic 6/10 → Hills 9/10",duration:"60 minutes",durationMins:60,detail:"Same as Week 5 hill session: 20 min warm-up, then 5×2min hills at 9/10 effort, 1 min spin recovery, then aerobic to finish. Try to sustain the same power/effort on each repeat."},
-  "w5d2":{title:"Pool Swim — Set 8 · 2000m",effort:"WU 5/10 → Main 8/10",duration:"50 minutes or 2000m",durationMins:50,detail:"<b>Set 8 breakdown:</b><br>200m WU → 4×50m Drills @15s → 4×(50m @10s + 100m @15s) → 2×200m @20s → 1×400m → 200m CD<br><br>You've done this set before — compare how it feels now vs Week 5. You should feel stronger."},
-  "w5d3":{title:"Run — 6km Aerobic with 4×40sec Pick Ups",effort:"Base 5–6/10 → Pick Ups 8/10",duration:"~35–40 minutes",durationMins:38,detail:"Easy 6km run with 4 pick-ups in the last 1–2km. High cadence, tall posture, short fast steps. Walk or jog easy between each to recover. Good preparation for the run leg of the race."},
-  "w5d4":{title:"Pool Swim / Bike — Set 6 · 1800m",effort:"Swim 8/10 | Bike 6/10",duration:"45 minutes",durationMins:45,detail:"<b>Set 6 breakdown:</b><br>200m WU → 4×50m Drills @10s → 3×(100m @10s + 200m @30s) → 1×300m → 200m CD<br><br>The 300m reps and 1×300m near the end are sustained efforts — pace yourself and hold form when tired."},
-  "w5d5":{title:"Brick Session — 100min Ride + 3km Run",effort:"Ride 6/10 → Run 7–8/10",duration:"100 minutes ride + ~18min run",durationMins:118,detail:"Biggest brick yet — 100 min ride followed by a 3km run. Your longest combined session. Nail the transition, run strong off the bike. This closely mirrors race conditions. Fuel well during the ride."},
-  "w5d6":{title:"Endurance Ride — 90mins Aerobic",effort:"6/10 — steady aerobic",duration:"90 minutes",durationMins:90,detail:"90 min aerobic ride. Steady pace, consistent cadence. Use this as a race-pace rehearsal — simulate what it feels like to ride controlled before a run. Keep nutrition on point."},
-  // WEEK 7
-  "w6d1":{title:"Ride — Hills · 70mins with 3×3min Repeats",effort:"Aerobic 6/10 → Hills 9/10",duration:"70 minutes",durationMins:70,detail:"Warm up 20 mins. Then 3×3min Hill Repeats at 9/10 effort, cadence ~75 rpm — expect it to hurt. 1 min spin recovery between each. Finish aerobic for remaining time. These simulate the Noosa course climb."},
-  "w6d2":{title:"Pool Swim — Set 9 · 2200m",effort:"WU 5/10 → Main 8–9/10",duration:"50 minutes or 2200m",durationMins:50,detail:"<b>Set 9 breakdown:</b><br>200m WU → 4×50m Drills @10s → 2×(50m FAST + 100m @15s) → 3×100m FAST @15s → 1×800m → 4×50m Drills → 200m CD<br><br>The 800m is your longest continuous swim — pace it like a race swim. Don't go too hard in the FAST sections before it."},
-  "w6d3":{title:"Run — 9km Aerobic with 4×50sec Pick Ups",effort:"Base 5–6/10 → Pick Ups 8/10",duration:"~50–58 minutes",durationMins:54,detail:"Easy 9km run with 4 pick-ups in the last 2km. This is your longest run with pick-ups — the combination of fatigue + accelerations mirrors the race run leg. Stay relaxed during the pick-ups."},
-  "w6d4":{title:"Brick Session — 60min Ride + 4km Run (Fast 1st km)",effort:"Ride 6/10 → Run 7–8/10 with fast start",duration:"60 minutes ride + ~24min run",durationMins:84,detail:"Ride 60 mins aerobic. Immediately run 4km — fast for the first 1km (simulate race surge off the bike), then settle to race effort for the remaining 3km. Practice the fast-start — it feels strange at first but becomes natural with training."},
-  "w6d5":{title:"Race Practice Ride — 120mins Aerobic",effort:"6/10 — race-effort aerobic",duration:"120 minutes",durationMins:120,detail:"Your longest ride in the program. If possible, do this outdoors on a hilly course. Ride at controlled race effort — you should be able to sustain this for longer if needed. Practice taking on fluids and nutrition every 20–25 mins."},
-  "w6d6":{title:"Open Water Swim 45mins + Endurance Run 10km",effort:"Swim 7/10 → Run 6/10",duration:"45 min swim + ~55–65 min run",durationMins:110,detail:"Big combo day. Swim 45 mins in open water (or pool if no open water available). Focus on sighting and straight lines. Then run 10km easy aerobic — this is your longest run of the program. Take it easy and enjoy it."},
-  // WEEK 8 (Recovery)
-  "w7d1":{title:"Ride — 50mins with Pick Ups (Recovery)",effort:"Base 6/10 → Pick Ups 8/10",duration:"50 minutes",durationMins:50,detail:"Recovery week but with some intensity. Warm up 15 mins, then 5×1min Pick Ups with 1min easy spin. Keep the efforts controlled — this week is about maintaining sharpness, not building fatigue."},
-  "w7d2":{title:"Pool Swim + Strength — Set 9 · 2200m",effort:"Swim 7–8/10 | Strength moderate",duration:"50 min swim + 30–40 min strength",durationMins:85,detail:"<b>Swim Set 9 then Strength:</b><br>200m WU → 4×50m Drills @10s → 2×(50m FAST + 100m @15s) → 3×100m FAST @15s → 1×800m → 4×50m Drills → 200m CD<br><br><b>Strength focus:</b> Planks (3×45s), Glute bridges (3×15), Single-leg squats (3×10 each), Band pull-aparts (3×15). Keep it moderate — this complements the swim, doesn't replace it."},
-  "w7d3":{title:"Run — 7km Aerobic (Recovery)",effort:"5–6/10 — easy",duration:"~40–48 minutes",durationMins:44,detail:"Easy aerobic run. Recovery week — no pick-ups, no tempo. Run to feel good. If your legs feel flat, that's the recovery process working. Stay patient."},
-  "w7d4":{title:"Brick Session — 60min Ride + 4km Run (Recovery)",effort:"Ride 6/10 → Run 7/10",duration:"60 minutes ride + ~24min run",durationMins:84,detail:"Recovery brick — still a quality session but reduced intensity vs previous weeks. Ride 60 mins aerobic, transition and run 4km at a comfortable effort. No fast start required this week."},
-  "w7d5":{title:"Race Practice Ride — 120mins Aerobic",effort:"6/10 — controlled race effort",duration:"120 minutes",durationMins:120,detail:"Second 120 min race practice ride. You should feel stronger and more comfortable on the bike than last week. Practice your race nutrition strategy. Visualise the Noosa course during the ride."},
-  "w7d6":{title:"Open Water Swim 40mins + Endurance Run 7km",effort:"Swim 6–7/10 → Run 5–6/10",duration:"40 min swim + ~40–48 min run",durationMins:88,detail:"Recovery combo day. Shorter than last week. Open water swim 40 mins (or pool), then easy 7km run. This combination keeps your body moving while letting it recover. Don't race either session."},
-  // WEEK 9
-  "w8d1":{title:"Brick Session — 60min Ride + 3km Run",effort:"Ride 6/10 → Run 7–8/10",duration:"60 minutes ride + ~18min run",durationMins:78,detail:"Back into it after recovery week. Ride 60 mins aerobic, transition and run 3km strong. Your legs should feel fresher than before the recovery week — use that energy."},
-  "w8d2":{title:"Pool Swim — Set 10 · 2400m",effort:"WU 5/10 → Main 8–9/10",duration:"60 minutes or 2400m",durationMins:60,detail:"<b>Set 10 breakdown:</b><br>200m WU → 4×50m Drills @10s → 2×200m @15s → 1×800m → 5×100m @15s → 300m CD<br><br>This is your biggest swim session. The 800m is race distance — treat it seriously. The 5×100m after it tests your ability to keep moving when fatigued, exactly like a race."},
-  "w8d3":{title:"Run — 9km Aerobic with 6×40sec Pick Ups",effort:"Base 5–6/10 → Pick Ups 8/10",duration:"~50–58 minutes",durationMins:54,detail:"Easy 9km run. In the last 2km do 6 pick-ups (40 sec each) — more reps than previous weeks. Walk or easy jog between each. High turnover, relaxed form, stay upright. Good run fitness builder."},
-  "w8d4":{title:"Ride — Hills · 60mins with 3×3min Repeats",effort:"Aerobic 6/10 → Hills 9/10",duration:"60 minutes",durationMins:60,detail:"20 min warm-up. 3×3min hill repeats at 9/10 effort, 1 min spin recovery. Ride easy to finish. You've done this format before — compare your feel on the repeats to Week 7. Progress should be noticeable."},
-  "w8d5":{title:"Race Practice Ride — 120mins Aerobic",effort:"6/10 — race simulation",duration:"120 minutes",durationMins:120,detail:"Third race practice ride. Outdoors and hilly is ideal. You're 3 weeks from race day — visualise every part of the course. Practice transitions mentally. Nutrition and hydration are critical — rehearse your race day plan exactly."},
-  "w8d6":{title:"Open Water Swim 40mins + Endurance Run 10km",effort:"Swim 7/10 → Run 6/10",duration:"40 min swim + ~55–65 min run",durationMins:105,detail:"Open water swim 40 mins then 10km easy run. You've done this before — it should feel more manageable now. Stay relaxed in the open water. Run easy but with purpose. You're building the final peak."},
-  // WEEK 10
-  "w9d1":{title:"Run — 8km Tempo",effort:"7/10 — sustained comfortably hard effort",duration:"~38–46 minutes",durationMins:42,detail:"Warm up 5 mins. Hold tempo pace for 8km — this is your hardest run session yet. Should feel like a strong sustained effort. Cool down 5 mins. This builds the run fitness you'll need for the final 10km of the race."},
-  "w9d2":{title:"Pool Swim — Set 9 · 2200m",effort:"WU 5/10 → Main 8–9/10",duration:"50 minutes or 2200m",durationMins:50,detail:"<b>Set 9 breakdown:</b><br>200m WU → 4×50m Drills @10s → 2×(50m FAST + 100m @15s) → 3×100m FAST @15s → 1×800m → 4×50m Drills → 200m CD<br><br>Peak week swim. Treat the 800m like a race swim — start at race effort and hold it."},
-  "w9d3":{title:"Ride — Hills · 90mins with 5×2min Repeats",effort:"Aerobic 6/10 → Hills 9/10",duration:"90 minutes",durationMins:90,detail:"Your biggest hill session. 20 min warm-up. 5×2min hill repeats at 9/10 effort, 1 min spin recovery. That's 15 mins of intense climbing. Ride easy for the remaining time. This is the peak cycling effort of the program."},
-  "w9d4":{title:"Endurance Run — 12km (Race pace last 5km)",effort:"First 7km 6/10 → Last 5km 7–8/10",duration:"~65–80 minutes",durationMins:72,detail:"Your longest run of the program. Run easy for the first 7km — hold back, don't go too fast early. For the last 5km, shift to race pace — this should feel like a strong sustained effort but not all-out. This teaches your body to run fast when tired."},
-  "w9d5":{title:"Brick Session — 90min Ride + 5km Run (Fast first 2km)",effort:"Ride 6/10 → Run 7–8/10 with fast start",duration:"90 minutes ride + ~30min run",durationMins:120,detail:"Peak brick session. Ride 90 mins aerobic, then run 5km off the bike — fast for first 2km, then settle. This is your closest simulation of race day conditions. Everything counts: transition speed, run posture, mental toughness."},
-  "w9d6":{title:"Open Water Swim — 50mins or 2000m",effort:"7/10 — sustained race effort",duration:"50 minutes or 2000m",durationMins:50,detail:"Your biggest open water (or pool) swim of the program. 2000m — this is race distance. Treat it seriously. Practice sighting every 6–8 strokes. Focus on straight swimming and breathing rhythm. End with confidence — you've done the work."},
-  // WEEK 11 (Taper)
-  "w10d1":{title:"Run — 7km Aerobic with 4×50sec Pick Ups",effort:"Base 5/10 → Pick Ups 8/10",duration:"~40–48 minutes",durationMins:44,detail:"Taper week begins. Easy 7km run with 4 pick-ups near the end. The pick-ups keep your legs sharp for race day. Everything else should feel easy — resist doing more than prescribed."},
-  "w10d2":{title:"Pool Swim — Set 7 · 1800m (Taper)",effort:"7/10 — controlled",duration:"45 minutes or 1800m",durationMins:45,detail:"<b>Set 7 breakdown:</b><br>200m WU → 4×50m Drills @15s → 6×(50m FAST @15s + 100m @20s) → 1×200m → 300m CD<br><br>Taper swim — volume is down, keep the FAST 50m efforts sharp. You're maintaining speed, not building fitness."},
-  "w10d3":{title:"Ride — 70mins with 4×1min Pick Ups",effort:"Base 6/10 → Pick Ups 8/10",duration:"70 minutes",durationMins:70,detail:"Easy 70 min ride. In the middle, 4×1min Pick Ups with 1 min easy spin. Keep the Pick Ups sharp — legs should feel good. No hammering. The goal is feel, not fatigue."},
-  "w10d4":{title:"Endurance Run — 9km (Taper)",effort:"5–6/10 — easy aerobic",duration:"~50–58 minutes",durationMins:54,detail:"Easy taper run. No pick-ups, no tempo. Just easy aerobic. Your legs should start feeling fresher this week. Trust the process — the fitness is there."},
-  "w10d5":{title:"Brick Session — 80min Ride + 3km Run (Taper)",effort:"Ride 6/10 → Run 7/10",duration:"80 minutes ride + ~18min run",durationMins:98,detail:"Taper brick. Ride 80 mins aerobic, run 3km off the bike. Keep it controlled — this is your last big brick before race day. Practice the transition one more time and run with confidence."},
-  "w10d6":{title:"Open Water Swim — 35mins or 1400m (Taper)",effort:"6–7/10 — relaxed",duration:"35 minutes or 1400m",durationMins:35,detail:"Short taper swim. Open water if possible — get comfortable in your wetsuit and practice sighting. The goal is feel, not fitness. Swim relaxed and finish feeling good."},
-  // WEEK 12 (Race Week)
-  "w11d1":{title:"Run — 8km Tempo (Race Week)",effort:"7/10",duration:"~38–46 minutes",durationMins:42,detail:"Last tempo run before race week proper. Warm up well, hold tempo for 8km, cool down. This is not a hard session — it's a confidence booster. Run smooth and strong."},
-  "w11d2":{title:"Pool Swim — Set 7 · 1800m (Race Week)",effort:"6–7/10 — comfortable",duration:"50 minutes or 1800m",durationMins:50,detail:"<b>Set 7 breakdown:</b><br>200m WU → 4×50m Drills @15s → 6×(50m FAST @15s + 100m @20s) → 1×200m → 300m CD<br><br>Confidence swim. Hit the FAST 50m reps cleanly — feel sharp and ready. Don't overdo it this week."},
-  "w11d3":{title:"Ride — 45mins On Course",effort:"6/10 — easy, familiar",duration:"45 minutes",durationMins:45,detail:"If possible, ride on or near the Noosa course. Feel the terrain, identify the hill, rehearse your pacing strategy. Easy effort — this is about familiarity, not fitness. Arrive knowing what's coming."},
-  "w11d4":{title:"Easy Swim — Optional",effort:"5/10 — very easy",duration:"20–30 minutes optional",durationMins:25,detail:"Optional easy swim. Open water or pool. Keep it short and easy — just move your body, shake out any nerves, feel the water. If you feel tired, skip it. Rest is equally valid today."},
+ "w0d0": {
+  "title": "Run, 48 mins",
+  "effort": "Hard/Threshold",
+  "duration": "48 mins",
+  "durationMins": 48,
+  "detail": "Warm Up:<br>15 mins easy jog in Z2.<br><br>Main Set:<br>4 x (5 mins in Z4 + 2 min recoveries in Z2).<br><br>Warm Down:<br>5 mins easy jog in Z2."
+ },
+ "w0d1": {
+  "title": "Swim, 2200 m/yd",
+  "effort": "Hard/Threshold",
+  "duration": "2200 m/yd",
+  "durationMins": null,
+  "detail": "Warm Up:<br>1 x (100 FS in Z2 + 100 Pull in Z2 + 10 secs rest),<br>1 x (50 FS in Z2 + 50 FS in Z3 + 15 secs rest),<br>1 x (50 Pull in Z2 + 50 Pull in Z4 + 15 secs rest).<br><br>Main Set:<br>1 x (400 FS in Z4 + 30 secs rest),<br>1 x (300 Pull in Z4 + 30 secs rest),<br>2 x (200 FS in Z4 + 30 sec rests),<br>2 x (200 Pull in Z4 + 30 sec rests).<br><br>Warm Down:<br>1 x (100 Pull in Z2 + 100 FS in Z2),<br>1 x (100 Choice in Z2)."
+ },
+ "w0d2": {
+  "title": "Bike, 55 mins",
+  "effort": "Hard/Threshold",
+  "duration": "55 mins",
+  "durationMins": 55,
+  "detail": "Warm Up:<br>15 mins easy in Z2.<br><br>Main Set:<br>6 x (3 mins in upper Z4 + 2 min recoveries in Z1-2).<br><br>Warm Down:<br>10 mins easy spin down in Z2."
+ },
+ "w0d3": {
+  "title": "Strength and Conditioning, 15 mins",
+  "effort": "Not specified",
+  "duration": "15 mins",
+  "durationMins": 15,
+  "detail": "Please refer to the video guide in<br>Phil&#x27;s Tips.<br><br><a href=\"https://www.youtube.com/watch?v=CWEvEU4-tvg\" target=\"_blank\" style=\"color:var(--accent)\">Watch the strength video</a>"
+ },
+ "w0d4": {
+  "title": "Run, 1 hr 30mins",
+  "effort": "Not specified",
+  "duration": "1 hr 30mins",
+  "durationMins": 90,
+  "detail": "A steady run, mainly in Z1-Z2.<br>You should be able to chat at this intensity. <br><br>This is your long run for the week and it will progress in duration. They will gradually build your endurance"
+ },
+ "w0d5": {
+  "title": "Swim, 1800 m/yd",
+  "effort": "Steady/Endurance",
+  "duration": "1800 m/yd",
+  "durationMins": null,
+  "detail": "Warm Up:<br>1 x (100 Pull in Z2 + 100 Drill in Z2 + 5 secs rest),<br>1 x (100 Drill in Z2 + 100 Pull in Z + 5 secs rest).<br><br>Main Set:<br>2 x (100 Pull in Z2 + 100 Drill in Z + 5 sec rests),<br>1 x (50 Kick in Z2 + 50 Kick in Z4 + 10 secs rest),<br>2 x (200 Drill in Z2 + 100 Pull in Z2 + 5 sec rests),<br>1 x (50 Kick in Z2 + 50 Kick in Z4 + 10 secs rest).<br>Warm Down:<br>1 x (50 Breast in Z2 + 50 FS in Z2),<br>1 x (50 Back in Z2 + 50 FS in Z2)."
+ },
+ "w0d7": {
+  "title": "Swim, 2400 m/yd",
+  "effort": "Steady/Endurance",
+  "duration": "2400 m/yd",
+  "durationMins": null,
+  "detail": "Warm Up:<br>1 x (100 FS in Z2 + 100 Pull in Z2 + 5 secs rest),<br>1 x (100 FS in Z2 + 100 Drill in Z2 + 5 secs rest).<br><br>Main Set:<br>1 x (400 Pull in Z2 + 10 secs rest),<br>4 x (100 FS in Z3 + 5 sec rests),<br>2 x (200 Pull in Z2 + 5 sec rests),<br>2 x (200 FS in Z3 + 5 sec rests).<br><br>Warm Down:<br>2 x (50 Back in Z2 + 50 Breast in Z2) + 5 secs rest,<br>1 x (100 Pull in Z2 + 100 Choice in Z2)."
+ },
+ "w0d8": {
+  "title": "Strength and Conditioning, 15 mins",
+  "effort": "Not specified",
+  "duration": "15 mins",
+  "durationMins": 15,
+  "detail": "Please refer to the video guide in<br>Phil&#x27;s Tips.<br><br><a href=\"https://www.youtube.com/watch?v=CWEvEU4-tvg\" target=\"_blank\" style=\"color:var(--accent)\">Watch the strength video</a>"
+ },
+ "w0d9": {
+  "title": "Bike, 2 hrs 40 mins",
+  "effort": "Moderate/Endurance",
+  "duration": "2 hrs 40 mins",
+  "durationMins": 160,
+  "detail": "Ride mainly in Z2 today<br>At some point (once you&#x27;re warmed up) do:<br><br>4 x (10 mins in upper Z3 to low Z4 + 3 min recoveries in Z2)."
+ },
+ "w0d10": {
+  "title": "Bike, 2 hrs",
+  "effort": "Steady/Endurance",
+  "duration": "2 hrs",
+  "durationMins": 120,
+  "detail": "Ride at an easy/steady intensity, mainly in Z2 today.<br><br>You should be able to chat at this intensity.<br>This ride will improve your efficiency for using fat for fuel and increase your ability to transport oxygen to your working muscles."
+ },
+ "w0d11": {
+  "title": "Run Off The Bike, 30 mins",
+  "effort": "Mod. Hard//Steady",
+  "duration": "30 mins",
+  "durationMins": 30,
+  "detail": "Get off your bike and run.<br>Do the first 10 minutes in Z3.<br>Then ease down into Z2 for the last 20 minutes.<br><br>Running off the bike at a higher intensity helps your body get used to transitioning from cycling to race-pace running. By dropping back to Z2 after a short time, you will not risk excess fatigue or injury."
+ },
+ "w1d0": {
+  "title": "Run, 52 mins",
+  "effort": "Hard/Threshold",
+  "duration": "52 mins",
+  "durationMins": 52,
+  "detail": "Warm Up:<br>15 mins easy jog in Z2.<br><br>Main Set:<br>4 x (6 mins in Z4 + 2 min recoveries in Z2).<br><br>Warm Down:<br>5 mins easy jog in Z2."
+ },
+ "w1d1": {
+  "title": "Swim, 2400 m/yd",
+  "effort": "Hard/Threshold",
+  "duration": "2400 m/yd",
+  "durationMins": null,
+  "detail": "Warm Up:<br>1 x (150 FS in Z2 + 50 FS in Z4 + 10 secs rest),<br>1 x (100 FS in Z2 + 100 FS in Z4 + 10 secs rest),<br>1 x (50 FS in Z2 + 150 FS in Z4 + 15 secs rest),<br>2 x (150 FS in Z4 + 15 sec rests).<br>Main Set: Repeat 2 sets of 500:<br>1 x (100 FS in Z2 + 5 secs rest),<br>1 x (100 FS in Z3 + 5 secs rest),<br>1 x (100 FS in Z4 + 5 secs rest),<br>1 x (100 FS in Z5 + 5 secs rest),<br>1 x (100 Pull in Z2 + 5 secs rest).<br>Warm Down:<br>2 x (100 Kick in Z2 + 100 FS in Z2 + 5 secs rest),<br>1 x (100 Choice in Z2)."
+ },
+ "w1d2": {
+  "title": "Bike, 1 hr",
+  "effort": "Hard/Threshold",
+  "duration": "1 hr",
+  "durationMins": 60,
+  "detail": "Warm Up:<br>15 mins easy in Z2.<br><br>Main Set:<br>8 x (3 mins in upper Z4 + 2 min recoveries in Z1-2).<br><br>Warm Down:<br>5 mins easy spin down in Z2."
+ },
+ "w1d3": {
+  "title": "Strength and Conditioning, 15 mins",
+  "effort": "Not specified",
+  "duration": "15 mins",
+  "durationMins": 15,
+  "detail": "Please refer to the video guide in<br>Phil&#x27;s Tips in Week 1.<br><br><a href=\"https://www.youtube.com/watch?v=CWEvEU4-tvg\" target=\"_blank\" style=\"color:var(--accent)\">Watch the strength video</a>"
+ },
+ "w1d4": {
+  "title": "Run, 1 hr 45 mins",
+  "effort": "Not specified",
+  "duration": "1 hr 45 mins",
+  "durationMins": 105,
+  "detail": "Easy/steady run in Z1-Z2."
+ },
+ "w1d5": {
+  "title": "Swim, 1800 m/yd",
+  "effort": "Steady/Endurance",
+  "duration": "1800 m/yd",
+  "durationMins": null,
+  "detail": "Warm Up:<br>1 x (100 FS in Z2 + 100 Drill in Z2 + 5 secs rest),<br>2 x (50 Breast in Z2 + 50 Back in Z2 + 5 sec rests).<br><br>Main Set:<br>1 x (100 FS in Z2 + 100 Pull in Z2 + 15 secs rest),<br>1 x (200 FS in Z2 + 200 Pull in Z2 + 15 secs rest),<br>1 x (200 FS in Z2 + 200 Pull in Z2 + 15secs rest),<br>1 x (100 FS in Z2 + 100 Pull in Z2 + 15 secs rest).<br><br>Warm Down:<br>1 x (200 Choice in Z2)."
+ },
+ "w1d7": {
+  "title": "Swim, 2600 m/yd",
+  "effort": "Endurance",
+  "duration": "2600 m/yd",
+  "durationMins": null,
+  "detail": "Warm Up:<br>2 x (100 FS Breathe every 3 in Z2 + 5 sec rests),<br>1 x (100 Pull in Z2 + 100 Drill in Z2 + 5 secs rest),<br>2 x (100 FS Breathe every 5 in Z2 + 5 sec rests).<br>Main Set:<br>2 x (400 FS in Z2 + 50 FS in Z4 + 5 sec rests),<br>2 x (200 Pull in Z2 + 100 FS in Z3 + 5 sec rests),<br>2 x (50 FS in Z2 + 50 FS in Z4 + 5 sec rests),<br>1 x (100 Pull in Z2 + 50 FS in Z4 + 5 secs rest).<br><br>Warm Down: 1 x (150 Choice in Z2)"
+ },
+ "w1d8": {
+  "title": "Strength and Conditioning, 15 mins",
+  "effort": "Not specified",
+  "duration": "15 mins",
+  "durationMins": 15,
+  "detail": "Please refer to the video guide in<br>Phil&#x27;s Tips in Week 1.<br><br><a href=\"https://www.youtube.com/watch?v=CWEvEU4-tvg\" target=\"_blank\" style=\"color:var(--accent)\">Watch the strength video</a>"
+ },
+ "w1d9": {
+  "title": "Bike, 3 hrs",
+  "effort": "Moderate/Endurance",
+  "duration": "3 hrs",
+  "durationMins": 180,
+  "detail": "Ride mainly in Z2 today.<br><br>At some point (once you&#x27;re warmed up) do:<br>3 x (15 mins in upper Z3 to low Z4<br>+ 3 min recoveries in Z2)."
+ },
+ "w1d10": {
+  "title": "Bike, 2 hrs 10 mins",
+  "effort": "Steady/Endurance",
+  "duration": "2 hrs 10 mins",
+  "durationMins": 130,
+  "detail": "Ride mainly in Z2."
+ },
+ "w1d11": {
+  "title": "Run Off the Bike, 35 mins",
+  "effort": "Mod. Hard/Steady",
+  "duration": "35 mins",
+  "durationMins": 35,
+  "detail": "Get off your bike and run.<br>Do the first 15 minutes in Z3.<br>Then ease down into Z2 for the last 20 minutes."
+ },
+ "w2d0": {
+  "title": "Run, 52 mins",
+  "effort": "V. Hard/VO2 Max",
+  "duration": "52 mins",
+  "durationMins": 52,
+  "detail": "Warm Up:<br>15 mins easy jog in Z2.<br><br>Main Set:<br>6 mins in Z4 + 2 min recovery in Z1-2,<br>2 x (3 mins in low Z5 + 2 min recoveries in Z1-2),<br>4 x (1:30 mins in upper Z5 + 2 min recoveries in Z1-2).<br><br>Warm Down:<br>5 mins easy jog in Z2."
+ },
+ "w2d1": {
+  "title": "Swim, 2400 m/yd",
+  "effort": "Hard/Threshold",
+  "duration": "2400 m/yd",
+  "durationMins": null,
+  "detail": "Warm Up:<br>1 x (100 FS in Z2 + 100 Pull in Z2 + 5 secs rest),<br>1 x (50 FS in Z2 + 50 FS in Z3 + 10 secs rest),<br>1 x (100 FS in Z2 + 100 Pull in Z4 + 15 secs rest).<br><br>Main Set:<br>1 x (400 FS in Z4 + 30 secs rest),<br>1 x (400 Pull in Z4 + 30 secs rest),<br>2 x (200 FS in Z4 + 15 sec rests),<br>2 x (200 Pull in Z4 + 15 sec rests).<br><br>Warm Down:<br>1 x (100 Pull in Z2 + 100 FS in Z2),<br>1 x (100 Choice in Z2)."
+ },
+ "w2d2": {
+  "title": "Bike, 50 mins",
+  "effort": "Hard/Threshold",
+  "duration": "50 mins",
+  "durationMins": 50,
+  "detail": "Warm Up:<br>15 mins in Z2.<br><br>Main Set:<br>5 x (5 mins in low Z4 + 60 sec recoveries in Z1).<br><br>Warm Down:<br>5 mins in Z2."
+ },
+ "w2d3": {
+  "title": "Strength and Conditioning, 15 mins",
+  "effort": "Not specified",
+  "duration": "15 mins",
+  "durationMins": 15,
+  "detail": "Please refer to the video guide in<br>Phil&#x27;s Tips in Week 1.<br><br><a href=\"https://www.youtube.com/watch?v=CWEvEU4-tvg\" target=\"_blank\" style=\"color:var(--accent)\">Watch the strength video</a>"
+ },
+ "w2d4": {
+  "title": "Run, 2 hrs",
+  "effort": "Not specified",
+  "duration": "2 hrs",
+  "durationMins": 120,
+  "detail": "Run in Z1-Z2. Consume 20g of carbohydrate every 30 minutes"
+ },
+ "w2d5": {
+  "title": "Swim, 2100 m/yd",
+  "effort": "Steady/Endurance",
+  "duration": "2100 m/yd",
+  "durationMins": null,
+  "detail": "Warm Up:<br>1 x (100 Pull in Z2 + 100 Drill in Z2 + 5 secs rest),<br>1 x (100 Drill in Z2 + 100 Pull in Z2 + 5 secs rest).<br>Main Set:<br>2 x (200 Pull in Z2 + 100 Drill in Z2 + 5 sec rests),<br>1 x (50 Kick in Z2 + 50 Kick in Z4 + 10 secs rest),<br>2 x (200 Drill in Z2 + 100 Pull in Z2 + 5 sec rests),<br>1 x (50 Kick in Z2 + 50 Kick in Z4 + 10 secs rest).<br>Warm Down:<br>1 x (50 Breast in Z2 + 50 FS in Z2),<br>1 x (50 Back in Z2 + 50 FS in Z2),<br>1 x (100 Choice in Z2)."
+ },
+ "w2d7": {
+  "title": "Swim, 2800 m/yd",
+  "effort": "Steady/Endurance",
+  "duration": "2800 m/yd",
+  "durationMins": null,
+  "detail": "Warm Up:<br>1 x (100 FS in Z2 + 100 Pull in Z2 + 5 secs rest),<br>2 x (100 FS in Z2 + 100 Drill in Z2 + 5 sec rests).<br><br>Main Set:<br>1 x (400 Pull in Z2 + 10 secs rest),<br>4 x (100 FS in Z3 + 5 sec rests),<br>3 x (200 Pull in Z2 + 5 sec rests),<br>2 x (200 FS in Z3 + 5 sec rests).<br><br>Warm Down:<br>2 x (50 Back in Z2 + 50 Breast in Z2) + 5 secs rest,<br>1 x (100 Pull in Z2 + 100 Choice in Z2)."
+ },
+ "w2d8": {
+  "title": "Strength and Conditioning, 15 mins",
+  "effort": "Not specified",
+  "duration": "15 mins",
+  "durationMins": 15,
+  "detail": "Please refer to the video guide in<br>Phil&#x27;s Tips in Week 1.<br><br><a href=\"https://www.youtube.com/watch?v=CWEvEU4-tvg\" target=\"_blank\" style=\"color:var(--accent)\">Watch the strength video</a>"
+ },
+ "w2d9": {
+  "title": "Bike, 3 hrs 20 mins",
+  "effort": "Hard/Threshold",
+  "duration": "3 hrs 20 mins",
+  "durationMins": 200,
+  "detail": "Ride mainly in Z2 today.<br>At some point (once you&#x27;re warmed up) do:<br><br>2 x (20 mins in upper Z3 to low Z4 + 3min recoveries in Z2)."
+ },
+ "w2d10": {
+  "title": "Bike, 2 hrs 20 mins",
+  "effort": "Steady/Endurance",
+  "duration": "2 hrs 20 mins",
+  "durationMins": 140,
+  "detail": "Ride mainly in Z2."
+ },
+ "w2d11": {
+  "title": "Run Off the Bike, 40 mins",
+  "effort": "Mod. Hard//Steady",
+  "duration": "40 mins",
+  "durationMins": 40,
+  "detail": "Get off your bike and run.<br>Do the first 20 minutes in Z3.<br>Then ease down into Z2 for the last 20 minutes."
+ },
+ "w3d0": {
+  "title": "Swim, 2000 m/yd",
+  "effort": "Steady/Endurance",
+  "duration": "2000 m/yd",
+  "durationMins": null,
+  "detail": "Warm Up:<br>1 x (100 FS in Z2 + 100 Drill in Z2 + 5 secs rest),<br>2 x (50 Breast in Z2 + 50 Back in Z2 + 5 sec rests).<br><br>Main Set:<br>1 x (100 FS in Z2 + 100 Pull in Z2  + 15 secs rest),<br>1 x (200 FS in Z2 + 300 Pull in Z2 + 15 secs rest),<br>1 x (300 FS in Z2 + 200 Pull in Z2 + 15 secs rest),<br>1 x (100 FS in Z2 + 100 Pull in Z2 + 15 secs rest).<br><br>Warm Down:<br>1 x (200 Choice in Z2)."
+ },
+ "w3d1": {
+  "title": "Run, 45 mins",
+  "effort": "Steady/Endurance",
+  "duration": "45 mins",
+  "durationMins": 45,
+  "detail": "Nice and easy, at a chatty pace mainly in Z1-Z2."
+ },
+ "w3d2": {
+  "title": "Strength and Conditioning, 15 mins",
+  "effort": "Not specified",
+  "duration": "15 mins",
+  "durationMins": 15,
+  "detail": "Please refer to the video guide in<br>Phil&#x27;s Tips in Week 1.<br><br><a href=\"https://www.youtube.com/watch?v=CWEvEU4-tvg\" target=\"_blank\" style=\"color:var(--accent)\">Watch the strength video</a>"
+ },
+ "w3d3": {
+  "title": "Swim, 2000 m/yd",
+  "effort": "Not specified",
+  "duration": "2000 m/yd",
+  "durationMins": null,
+  "detail": "Warm Up:<br>1 x (200 FS in Z2 Breathe every 3 + 5 secs rest),<br>1 x (200 Pull in Z2 Breathe every 5 + 5 secs rest),<br>1 x (200 FS in Z2 Breathe every 3 + 5 secs rest).<br><br>Main Set:<br>4 x (100 Drill in Z2 + 100 FS in Z3 + 10 sec rests).<br><br>Warm Down:<br>2 x (50 Back in Z2 + 50 Breast in Z2 + 5 sec rests),<br>2 x (50 Pull in Z2 + 50 Drill in Z2 + 5 sec rests),<br>1 x (200 FS in Z2)."
+ },
+ "w3d4": {
+  "title": "Bike, 52 mins",
+  "effort": "V. Hard/VO2 Max",
+  "duration": "52 mins",
+  "durationMins": 52,
+  "detail": "Warm Up:<br>15 mins in Z2.<br><br>Main Set:<br>6 x (3 mins in upper Z4 to low Z5 + 2 min recoveries in Z1-2).<br><br>Warm Down:<br>5 mins easy spin in Z2."
+ },
+ "w3d5": {
+  "title": "Strength and Conditioning, 15 mins",
+  "effort": "Not specified",
+  "duration": "15 mins",
+  "durationMins": 15,
+  "detail": "Please refer to the video guide in<br>Phil&#x27;s Tips in Week 1.<br><br><a href=\"https://www.youtube.com/watch?v=CWEvEU4-tvg\" target=\"_blank\" style=\"color:var(--accent)\">Watch the strength video</a>"
+ },
+ "w3d7": {
+  "title": "Run, 42 mins",
+  "effort": "Hard/Threshold",
+  "duration": "42 mins",
+  "durationMins": 42,
+  "detail": "Warm Up:<br>15 mins in Z2.<br><br>Main Set:<br>2 x (3, 2, 1 mins in Z4 + 60 sec recoveries in Z1).<br><br>Warm Down:<br>10 mins in Z2."
+ },
+ "w3d8": {
+  "title": "Bike, 2 hrs",
+  "effort": "Steady/Endurance",
+  "duration": "2 hrs",
+  "durationMins": 120,
+  "detail": "Nice and easy ride today, enjoy and stop for a coffee if you like!"
+ },
+ "w4d0": {
+  "title": "Run, 53 mins",
+  "effort": "Hard/Threshold",
+  "duration": "53 mins",
+  "durationMins": 53,
+  "detail": "Warm Up:<br>15 mins in Z2.<br><br>Main Set:<br>3 x (4 mins in low Z4 + 60 sec recoveries in Z1),<br>3 mins in Z2,<br>3 x (4 mins in low Z4 + 60 sec recoveries in Z1).<br><br>Warm Down:<br>5 mins in Z2."
+ },
+ "w4d1": {
+  "title": "Swim, 2200 m/yd",
+  "effort": "Hard/Threshhold",
+  "duration": "2200 m/yd",
+  "durationMins": null,
+  "detail": "Warm Up:<br>1 x (100 FS in Z2 + 100 Kick in Z2 + 5 secs rest),<br>1 x (100 Drill in Z2 + 100 Pull in Z2 + 5 secs rest).<br><br>Main Set:<br>3 x (100 Pull in Z2 + 100 FS in Z3 + 5 sec rests),<br>3 x (100 Pull in Z2 + 100 FS in Z4 + 10 sec rests),<br>2 x (100 Pull in Z2 + 100 FS in Z5 + 15 sec rests).<br><br>Warm Down:<br>2 x (50 FS in Z2 + 50 Choice in Z2)."
+ },
+ "w4d2": {
+  "title": "Bike, 1 hr 3 mins",
+  "effort": "Steady/Endurance",
+  "duration": "1 hr 3 mins",
+  "durationMins": 63,
+  "detail": "Warm Up:<br>10 mins in Z2,<br>5 x (20 secs in upper Z2 + 40 secs in low Z2).<br><br>Main Set:<br>10 mins in upper Z2 + 60 secs recovery in low Z2,<br>9 mins in upper Z2 + 60 secs recovery in low Z2,<br>8 mins in upper Z2 + 60 secs recovery in low Z2,<br>7 mins in upper Z2 + 60 secs recovery in low Z2.<br><br>Warm Down:<br>10 mins in Z2."
+ },
+ "w4d3": {
+  "title": "Strength and Conditioning, 15 mins",
+  "effort": "Not specified",
+  "duration": "15 mins",
+  "durationMins": 15,
+  "detail": "Please refer to the video guide in<br>Phil&#x27;s Tips in Week 1.<br><br><a href=\"https://www.youtube.com/watch?v=CWEvEU4-tvg\" target=\"_blank\" style=\"color:var(--accent)\">Watch the strength video</a>"
+ },
+ "w4d4": {
+  "title": "Swim, 2600 m/yd",
+  "effort": "Not specified",
+  "duration": "2600 m/yd",
+  "durationMins": null,
+  "detail": "Warm Up:<br>1 x (100 FS in Z2 + 100 FS in Z4 + 10 secs rest),<br>1 x (50 FS in Z2 + 150 FS in Z4 + 15 secs rest),<br>1 x (200 FS in Z4 + 20 secs rest).<br>Main Set: Repeat 3 sets of 500 as below:<br>1 x (100 FS in Z2 + 5 secs rest),<br>1 x (100 FS in Z3 + 5 secs rest),<br>1 x (100 FS in Z4 + 5 secs rest),<br>1 x (100 FS in Z5 + 5 secs rest),<br>1 x (100 Pull in Z2 + 5 secs rest).<br>Warm Down:<br>1 x (100 Kick in Z2 + 100 FS in Z2 + 5 secs rest),<br>1 x (50 Back in Z2 + 50 Breast in Z2 + 5 secs rest),"
+ },
+ "w4d5": {
+  "title": "Bike, 56 mins",
+  "effort": "Mod. Hard/Tempo",
+  "duration": "56 mins",
+  "durationMins": 56,
+  "detail": "Warm Up:<br>5 mins in mid Z2,<br>4 mins in upper Z2,<br>60 secs in low Z2.<br><br>Main Set:<br>15 mins in upper Z3 + 2 mins recovery in Z1,<br>12 mins in upper Z3 + 2 mins recovery in Z1,<br>8 mins in upper Z3 + 2 mins recovery in Z1."
+ },
+ "w4d6": {
+  "title": "Run Off the Bike, 15 mins",
+  "effort": "Threshold/Steady",
+  "duration": "15 mins",
+  "durationMins": 15,
+  "detail": "Get off your bike and run.<br>Do the first 5 minutes in Z4.<br>Then ease down into Z2 for the remainder of the workout.<br><br>Optional:<br>Strength and Conditioning: 15 mins"
+ },
+ "w4d8": {
+  "title": "Bike, 3 hrs",
+  "effort": "Mod. Hard/Tempo",
+  "duration": "3 hrs",
+  "durationMins": 180,
+  "detail": "Warm Up:<br>30 mins in Z2.<br><br>Main Set:<br>8 x (10 mins in Z3 + 5 mins in Z2).<br><br>Warm Down:<br>30 mins in Z1-2."
+ },
+ "w4d9": {
+  "title": "Run Off the Bike, 30 mins",
+  "effort": "Threshold/Steady",
+  "duration": "30 mins",
+  "durationMins": 30,
+  "detail": "Get off your bike and run.<br>Do the first 10 minutes in Z3. Then ease down into Z2 for the last 20 minutes."
+ },
+ "w4d10": {
+  "title": "Run, 1 hr 30 mins",
+  "effort": "Steady/Endurance",
+  "duration": "1 hr 30 mins",
+  "durationMins": 90,
+  "detail": "All in Z2."
+ },
+ "w4d11": {
+  "title": "Open Water Swim, 1500 m/yd",
+  "effort": "Steady/Endurance",
+  "duration": "1500 m/yd",
+  "durationMins": null,
+  "detail": "Open water swim all in Z2.<br>Take as many rests as you want. This first swim is just to get used to the environment.<br><br>We&#x27;ll do some faster sections from next week onwards, but just take it easy today."
+ },
+ "w5d0": {
+  "title": "Run, 58 mins",
+  "effort": "Hard/Threshold",
+  "duration": "58 mins",
+  "durationMins": 58,
+  "detail": "Warm Up:<br>15 mins in Z2.<br><br>Main Set:<br>4 x (4 mins in low Z4 + 60 sec recoveries in Z1).<br>3 mins in Z2,<br>3 x (4 mins in low Z4 + 60 sec recoveries in Z1).<br><br>Warm Down:<br>5 mins in Z2."
+ },
+ "w5d1": {
+  "title": "Swim, 2200 m/yd",
+  "effort": "Hard/Threshold",
+  "duration": "2200 m/yd",
+  "durationMins": null,
+  "detail": "Warm Up:<br>1 x (100 FS in Z2 + 100 Drill in Z2 + 5 secs rest),<br>2 x (50 Pull in Z2 + 50 Pull in Z4 + 10 sec rests).<br><br>Main Set:<br>3 x (200 FS in Z3 + 10 sec rests),<br>5 x (100 FS in Z4 + 10 sec rests),<br>8 x (50 FS in Z5 + 15 sec rests).<br><br>Warm Down:<br>2 x (50 FS in Z2 + 50 Back in Z2 + 5 sec rests),<br>1 x (100 Choice in Z2)."
+ },
+ "w5d2": {
+  "title": "Bike, 57 mins",
+  "effort": "Steady/Endurance",
+  "duration": "57 mins",
+  "durationMins": 57,
+  "detail": "Warm Up:<br>5 mins in mid Z2,<br>5 x (15 secs in Z3 + 45 secs in low Z2).<br><br>Main Set:<br>15 mins in upper Z2 + 60 secs recovery in low Z2,<br>13 mins in upper Z2 + 60 secs recovery in low Z2,<br>11 mins in upper Z2 + 60 secs recovery in low Z2.<br><br>Warm Down<br>5 mins in mid Z2."
+ },
+ "w5d3": {
+  "title": "Strength and Conditioning, 15 mins",
+  "effort": "Not specified",
+  "duration": "15 mins",
+  "durationMins": 15,
+  "detail": "Please refer to the video guide in<br>Phil&#x27;s Tips in Week 1.<br><br><a href=\"https://www.youtube.com/watch?v=CWEvEU4-tvg\" target=\"_blank\" style=\"color:var(--accent)\">Watch the strength video</a>"
+ },
+ "w5d4": {
+  "title": "Swim, 2600 m/yd",
+  "effort": "Not specified",
+  "duration": "2600 m/yd",
+  "durationMins": null,
+  "detail": "Warm Up:<br>1 x (100 FS in Z2 + 100 Pull in Z2 + 5 secs rest),<br>1 x (100 FS in Z2 + 100 Pull in Z3 + 10 secs rest),<br>1 x (100 FS in Z2 + 100 Pull in Z4 + 15 secs rest).<br>Main Set:<br>1 x (400 FS in Z4 + 30 secs rest),<br>1 x (400 Pull in Z4 + 30 secs rest),<br>2 x (200 FS in Z4 + 15 sec rests),<br>2 x (200 Pull in Z4 + 15 sec rests).<br>Warm Down:<br>1 x (100 Pull in Z2 + 100 FS in Z2),<br>1 x (200 Choice in Z2)."
+ },
+ "w5d5": {
+  "title": "Bike, 1 hr 1 min",
+  "effort": "Mod. Hard/Tempo",
+  "duration": "1 hr 1 min",
+  "durationMins": 61,
+  "detail": "Warm Up:<br>5 mins in mid Z2,<br>4 mins in upper Z2,<br>60 secs in low Z2.<br><br>Main Set:<br>18 mins in upper Z3 + 2 mins recovery in Z1,<br>13 mins in upper Z3 + 2 mins recovery in Z1,<br>9 mins in upper Z3 + 2 mins recovery in Z1,<br><br>Warm Down:<br>5 mins in Z2."
+ },
+ "w5d6": {
+  "title": "Run Off the Bike, 15 mins",
+  "effort": "Hard/Steady",
+  "duration": "15 mins",
+  "durationMins": 15,
+  "detail": "Get off your bike and run.<br><br>Do the first 5 minutes in Z4. Then ease down into Z2 for the remainder of the workout.<br><br>Optional:<br>Strength and Conditioning: 15 mins"
+ },
+ "w5d8": {
+  "title": "Bike, 3 hrs",
+  "effort": "Mod. Hard/Tempo",
+  "duration": "3 hrs",
+  "durationMins": 180,
+  "detail": "Warm Up:<br>30 mins in Z2.<br><br>Main Set:<br>7 x (15 mins in Z3 + 5 mins in Z2).<br><br>Warm Down:<br>10 mins in Z1-2."
+ },
+ "w5d9": {
+  "title": "Run Off the Bike, 30 mins",
+  "effort": "Mod.Hard/Steady",
+  "duration": "30 mins",
+  "durationMins": 30,
+  "detail": "Get off your bike and run.<br>Do the first 10 minutes in Z3. Then ease down into Z2 for the last 20 minutes."
+ },
+ "w5d10": {
+  "title": "Run, 1 hr 35 mins",
+  "effort": "Steady/Endurance",
+  "duration": "1 hr 35 mins",
+  "durationMins": 95,
+  "detail": "All in Z2."
+ },
+ "w5d11": {
+  "title": "Open Water Swim, 2200 m/yd",
+  "effort": "Mod. Hard/Tempo",
+  "duration": "2200 m/yd",
+  "durationMins": null,
+  "detail": "Warm Up:<br>1 x (100 FS in Z2 + 5 secs rest),<br>1 x (100 Drill in Z2 + 5 secs rest).<br><br>Main Set:<br>2 x (800 FS in Z3 + 20 sec rests).<br><br>Warm Down:<br>1 x (400 FS in Z2)."
+ },
+ "w6d0": {
+  "title": "Bike, 1 hr",
+  "effort": "Steady/Endurance",
+  "duration": "1 hr",
+  "durationMins": 60,
+  "detail": "Warm Up:<br>10 mins in Z2,<br>5 x (30 secs in upper Z2 + 30 secs in low Z2).<br><br>Main Set:<br>5 x (5 mins in upper Z2 + 3 mins in mid Z2).<br><br>Warm Down:<br>5 mins in low Z2."
+ },
+ "w6d1": {
+  "title": "Swim, 2400 m/yd",
+  "effort": "Hard/Threshhold",
+  "duration": "2400 m/yd",
+  "durationMins": null,
+  "detail": "Warm Up:<br>1 x (100 FS in Z2 + 100 Kick in Z2 + 5 secs rest),<br>1 x (100 Drill in Z2 + 100 Pull in Z2 + 5 secs rest).<br><br>Main Set:<br>3 x (100 Pull in Z2 + 100 FS in Z3 + 5 sec rests),<br>3 x (100 Pull in Z2 + 100 FS in Z4 + 10 sec rests),<br>3 x (100 Pull in Z2 + 100 FS in Z5 + 15 sec rests).<br><br>Warm Down:<br>2 x (50 FS in Z2 + 50 Choice in Z2)."
+ },
+ "w6d2": {
+  "title": "Run, 1 hr 3 mins",
+  "effort": "Hard/Threshold",
+  "duration": "1 hr 3 mins",
+  "durationMins": 63,
+  "detail": "Warm Up:<br>15 mins in Z2.<br><br>Main Set:<br>4 x (4 mins in low Z4 + 60 sec recoveries in Z1),<br>3 mins recovery in Z2,<br>4 x (4 mins in low Z4 + 60 sec recoveries in Z1).<br><br>Warm Down:<br>5 mins in Z2."
+ },
+ "w6d3": {
+  "title": "Strength and Conditioning, 15 mins",
+  "effort": "Not specified",
+  "duration": "15 mins",
+  "durationMins": 15,
+  "detail": "Please refer to the video guide in<br>Phil&#x27;s Tips in Week 1.<br><br><a href=\"https://www.youtube.com/watch?v=CWEvEU4-tvg\" target=\"_blank\" style=\"color:var(--accent)\">Watch the strength video</a>"
+ },
+ "w6d4": {
+  "title": "Swim, 2600 m/yd",
+  "effort": "Not specified",
+  "duration": "2600 m/yd",
+  "durationMins": null,
+  "detail": "Warm Up:<br>1 x (100 FS in Z2 + 100 FS in Z4 + 10 secs rest),<br>1 x (50 FS in Z2 + 150 FS in Z4 + 15 secs rest),<br>1 x (200 FS in Z4 + 20 secs rest).<br>Main Set: Repeat 3 sets of 500:<br>1 x (100 FS in Z2 + 5 secs rest),<br>1 x (100 FS in Z3 + 5 secs rest),<br>1 x (100 FS in Z4 + 5 secs rest),<br>1 x (100 FS in Z5 + 5 secs rest),<br>1 x (100 Pull in Z2 + 5 secs rest).<br>Warm Down:<br>1 x (200 Kick in Z2 + 100 FS in Z2 + 5 secs rest),<br>1 x (100 Choice in Z2)."
+ },
+ "w6d5": {
+  "title": "Bike, 1 hr 6 mins",
+  "effort": "Mod. Hard/Tempo",
+  "duration": "1 hr 6 mins",
+  "durationMins": 66,
+  "detail": "Warm Up:<br>5 mins in mid Z2,<br>4 mins in upper Z2,<br>60 secs in low Z2.<br><br>Main Set:<br>20 mins in upper Z3 + 2 mins recovery in Z1,<br>15 mins in upper Z3 + 2 mins recovery in Z1,<br>10 mins in upper Z3 + 2 mins recovery in Z1.<br><br>Warm Down:<br>5 mins in Z2."
+ },
+ "w6d6": {
+  "title": "Run Off the Bike, 15 mins",
+  "effort": "Hard/Steady Mod.",
+  "duration": "15 mins",
+  "durationMins": 15,
+  "detail": "Get off your bike and run. Do the first 5 minutes in Z4. Then ease down into Z2 for the remainder of the workout.<br><br>Optional:<br>Strength and Conditioning: 15 mins"
+ },
+ "w6d8": {
+  "title": "Bike, 3 hrs",
+  "effort": "Mod. Hard/Tempo",
+  "duration": "3 hrs",
+  "durationMins": 180,
+  "detail": "Warm Up:<br>10 mins in Z2.<br><br>Main Set:<br>8 x (15 mins in Z3 + 5 min recoveries in Z2).<br><br>Warm Down:<br>10 mins in Z1-2.<br><br>Warm Up:<br>10 mins in Z2."
+ },
+ "w6d9": {
+  "title": "Run Off the Bike, 30 mins",
+  "effort": "Mod.Hard/Steady",
+  "duration": "30 mins",
+  "durationMins": 30,
+  "detail": "Get off your bike and run.<br><br>Do the first 10 minutes in Z3.<br>Then ease down into Z2 for the last 20 minutes."
+ },
+ "w6d10": {
+  "title": "Run, 1 hr 40 mins",
+  "effort": "Steady/Endurance",
+  "duration": "1 hr 40 mins",
+  "durationMins": 100,
+  "detail": "All in Z2."
+ },
+ "w6d11": {
+  "title": "Open Water Swim, 2400 m/yd",
+  "effort": "Mod. Hard/Tempo",
+  "duration": "2400 m/yd",
+  "durationMins": null,
+  "detail": "Warm Up:<br>1 x (100 FS in Z2 + 5 secs rest),<br>1 x (100 Drill in Z2 + 5 secs rest).<br><br>Main Set:<br>3 x (700 FS in Z3 + 20 sec rests).<br><br>Warm Down:<br>1 x (100 FS in Z2)."
+ },
+ "w7d1": {
+  "title": "Bike, 51 mins 30 secs",
+  "effort": "Hard/Threshold",
+  "duration": "51 mins 30 secs",
+  "durationMins": 51,
+  "detail": "Warm Up:<br>15 mins in Z2.<br><br>Main Set:<br>9 x (2 mins in upper Z4 to low Z5 + 90 sec recoveries in Z1-2).<br><br>Warm Down:<br>5 mins easy spin in Z2."
+ },
+ "w7d2": {
+  "title": "Swim, 2100 m/yd",
+  "effort": "Not specified",
+  "duration": "2100 m/yd",
+  "durationMins": null,
+  "detail": "Warm Up:<br>1 x (100 Pull in Z2 + 100 Drill in Z2 + 5 secs rest),<br>1 x (100 Drill in Z2 + 100 Pull in Z2 + 5 secs rest).<br>Main Set:<br>2 x (200 Pull in Z2 + 100 Drill in Z2 + 5 sec rests),<br>1 x (50 Kick in Z2 + 50 Kick in Z4 + 10 secs rest),<br>2 x (200 Drill in Z2 + 100 Pull in Z2 + 5 sec rests),<br>1 x (50 Kick in Z2 + 50 Kick in Z4<br>+ 10 secs rest).<br>Warm Down:<br>1 x (50 Breast in Z2 + 50 FS in Z2),<br>1 x (50 Back in Z2 + 50 FS in Z2),<br>1 x (100 Choice in Z2)."
+ },
+ "w7d3": {
+  "title": "Strength and Conditioning, 15 mins",
+  "effort": "Endurance/Tech",
+  "duration": "15 mins",
+  "durationMins": 15,
+  "detail": "Please refer to the video guide in<br>Phil&#x27;s Tips in Week 1.<br><br><a href=\"https://www.youtube.com/watch?v=CWEvEU4-tvg\" target=\"_blank\" style=\"color:var(--accent)\">Watch the strength video</a>"
+ },
+ "w7d4": {
+  "title": "Run, 35 mins",
+  "effort": "Hard/Threshold",
+  "duration": "35 mins",
+  "durationMins": 35,
+  "detail": "Warm Up:<br>10 mins easy jog in Z2.<br><br>Main Set:<br>20 mins in Z4.<br><br>Warm Down:<br>5 mins easy jog in Z2."
+ },
+ "w7d5": {
+  "title": "Strength and Conditioning, 15 mins",
+  "effort": "Not specified",
+  "duration": "15 mins",
+  "durationMins": 15,
+  "detail": "Please refer to the video guide in<br>Phil&#x27;s Tips in Week 1.<br><br><a href=\"https://www.youtube.com/watch?v=CWEvEU4-tvg\" target=\"_blank\" style=\"color:var(--accent)\">Watch the strength video</a>"
+ },
+ "w7d6": {
+  "title": "Bike, 2 hrs",
+  "effort": "Steady/Endurance",
+  "duration": "2 hrs",
+  "durationMins": 120,
+  "detail": "Easy/steady Z2 ride today."
+ },
+ "w7d7": {
+  "title": "Run Off the Bike, 1 hr",
+  "effort": "Endurance",
+  "duration": "1 hr",
+  "durationMins": 60,
+  "detail": "Z2 steady run off the bike."
+ },
+ "w7d8": {
+  "title": "Open Water Swim, 2000 m/yd",
+  "effort": "Mod. Hard/Tempo",
+  "duration": "2000 m/yd",
+  "durationMins": null,
+  "detail": "Warm Up:<br>1 x (400 FS in Z2 + 15 secs rest).<br><br>Main Set:<br>4 x (50 FS in Z5, Beach or Deep Water Starts + 20 sec rests),<br>1 x (1000 FS in Z3 + 45 secs rest).<br><br>Warm Down:<br>1 x (400 FS in Z2)."
+ },
+ "w8d0": {
+  "title": "Run, 52 mins",
+  "effort": "V. Hard/VO2 Max",
+  "duration": "52 mins",
+  "durationMins": 52,
+  "detail": "Warm Up:<br>15 mins easy jog in Z2.<br><br>Main Set:<br>4 x (90 secs in Z5 + 2 min recoveries in Z1-2),<br>2 x (3 mins in Z5 + 2 min recoveries in Z1-2),<br>6 mins in Z4 + 2 min recovery in Z1-2.<br><br>Warm Down:<br>5 mins easy jog in Z2."
+ },
+ "w8d1": {
+  "title": "Swim, 2000 m/yd",
+  "effort": "Endurance/Tech",
+  "duration": "2000 m/yd",
+  "durationMins": null,
+  "detail": "Warm Up:<br>1 x (200 FS in Z2 Breathe every 3 + 5 secs rest),<br>1 x (200 Pull in Z2 Breathe every 5 + 5 secs rest),<br>1 x (200 FS in Z2 Breathe every 3 + 5 secs rest).<br><br>Main Set:<br>4 x (100 Drill in Z2 + 100 FS in Z3 + 10 sec rests).<br><br>Warm Down:<br>2 x (50 Back in Z2 + 50 Breast in Z2 + 5 sec rests),<br>2 x (50 Pull in Z2 + 50 Drill in Z2 + 5 sec rests),<br>1 x (200 FS in Z2)."
+ },
+ "w8d2": {
+  "title": "Bike, 1 hr 2 mins",
+  "effort": "Hard/Threshold",
+  "duration": "1 hr 2 mins",
+  "durationMins": 62,
+  "detail": "Warm Up:<br>15 mins in Z2.<br><br>Main Set:<br>6 mins in Z4 + 2 mins recovery in Z2,<br>7 mins in Z4 + 2 mins recovery in Z2,<br>8 mins in Z4 + 2 mins recovery in Z2,<br>7 mins in Z4 + 2 mins recovery in Z2,<br>6 mins in Z4.<br><br>Warm Down:<br>5 mins in Z2."
+ },
+ "w8d3": {
+  "title": "Run Off the Bike, 15 mins",
+  "effort": "Hard/Steady",
+  "duration": "15 mins",
+  "durationMins": 15,
+  "detail": "Get off your bike and run.<br>Do the first 5 minutes in Z4. Then ease down into Z2 for the remainder of the workout.<br><br>Optional:<br>Strength and Conditioning: 15 mins"
+ },
+ "w8d4": {
+  "title": "Swim, 2600 m/yd",
+  "effort": "Not specified",
+  "duration": "2600 m/yd",
+  "durationMins": null,
+  "detail": "Warm Up:<br>1 x (100 FS in Z2 + 100 Pull in Z2 + 5 secs rest),<br>1 x (100 FS in Z2 + 100 Pull in Z3 + 10 secs rest),<br>1 x (100 FS in Z2 + 100 Pull in Z4 + 15 secs rest).<br>Main Set:<br>1 x (400 FS in Z4 + 30 secs rest),<br>1 x (400 Pull in Z4 + 30 secs rest),<br>2 x (200 FS in Z4 + 15 sec rests),<br>2 x (200 Pull in Z4 + 15 sec rests).<br><br>Warm Down:<br>1 x (100 Pull in Z2 + 100 FS in Z2),<br>1 x (200 Choice in Z2)."
+ },
+ "w8d5": {
+  "title": "Bike, 1 hr 30 mins",
+  "effort": "Endurance",
+  "duration": "1 hr 30 mins",
+  "durationMins": 90,
+  "detail": "Mostly in Z2 today."
+ },
+ "w8d6": {
+  "title": "Strength and Conditioning, 15 mins",
+  "effort": "Not specified",
+  "duration": "15 mins",
+  "durationMins": 15,
+  "detail": "Please refer to the guide in<br>Phil&#x27;s Tips in Week 1.<br><br><a href=\"https://www.youtube.com/watch?v=CWEvEU4-tvg\" target=\"_blank\" style=\"color:var(--accent)\">Watch the strength video</a>"
+ },
+ "w8d8": {
+  "title": "Bike, 2 hrs 48 mins",
+  "effort": "Mod. Hard/Tempo",
+  "duration": "2 hrs 48 mins",
+  "durationMins": 168,
+  "detail": "Warm Up:<br>1 hour in Z2.<br><br>Main Set:<br>6 x (10 mins in Z3 + 3 min recoveries in Z2).<br><br>Warm Down:<br>30 mins in Z2."
+ },
+ "w8d9": {
+  "title": "Run Off the Bike, 30 mins",
+  "effort": "Mod.Hard/Steady",
+  "duration": "30 mins",
+  "durationMins": 30,
+  "detail": "Straight after your ride, grab your running shoes and run for 15 minutes all in Z3. Then ease down into Z2 for 15 minutes,"
+ },
+ "w8d10": {
+  "title": "Run, 1 hr 30 mins",
+  "effort": "Steady/Endurance",
+  "duration": "1 hr 30 mins",
+  "durationMins": 90,
+  "detail": "All in Z2, nice and steady."
+ },
+ "w8d11": {
+  "title": "Open Water Swim, 2800 m/yd",
+  "effort": "Mod. Hard/Tempo",
+  "duration": "2800 m/yd",
+  "durationMins": null,
+  "detail": "Warm Up:<br>1 x (100 FS in Z2 + 5 secs rest),<br>1 x (100 Drill in Z2 + 5 secs rest).<br><br>Main Set:<br>3 x (800 FS in Z3 + 20 sec rests).<br><br>Warm Down:<br>1 x (200 FS in Z2)."
+ },
+ "w9d0": {
+  "title": "Run, 43 mins",
+  "effort": "V. Hard/VO2 Max",
+  "duration": "43 mins",
+  "durationMins": 43,
+  "detail": "Warm Up:<br>10 mins in Z2.<br><br>Main Set:<br>7 x (2 mins in Z5 + 2 min recoveries in Z1-2).<br><br>Warm Down:<br>5 mins in Z2."
+ },
+ "w9d1": {
+  "title": "Swim, 1800 m/yd",
+  "effort": "Steady/Recovery",
+  "duration": "1800 m/yd",
+  "durationMins": null,
+  "detail": "Warm Up:<br>1 x (100 FS in Z2 + 100 Drill in Z2 + 5 secs rest),<br>2 x (50 Breast in Z2 + 50 Back in Z2 + 5 sec rests).<br><br>Main Set:<br>1 x (100 FS in Z2 + 100 Pull in Z2 + 15 secs rest),<br>1 x (200 FS in Z2 + 200 Pull in Z2 + 15 secs rest),<br>1 x (200 FS in Z2 + 200 Pull in Z2 + 15 secs rest),<br>1 x (100 FS in Z2 + 100 Pull in Z2 + 15 secs rest).<br><br>Warm Down:<br>1 x (200 Choice in Z2)."
+ },
+ "w9d2": {
+  "title": "Bike, 50 mins",
+  "effort": "Hard/Threshold",
+  "duration": "50 mins",
+  "durationMins": 50,
+  "detail": "Warm Up:<br>10 mins in Z2.<br><br>Main Set:<br>5 x (5 mins in Z4 + 2 min recoveries in Z2).<br><br>Warm Down:<br>5 mins in Z2."
+ },
+ "w9d3": {
+  "title": "Run Off the Bike, 15 mins",
+  "effort": "Hard/Steady",
+  "duration": "15 mins",
+  "durationMins": 15,
+  "detail": "Get off your bike and run. Do the first 5 minutes in Z4. Then ease down into Z2 for the remainder of the workout.<br><br>Optional:<br>Strength and Conditioning: 15 mins"
+ },
+ "w9d4": {
+  "title": "Swim, 2600 m/yd",
+  "effort": "Not specified",
+  "duration": "2600 m/yd",
+  "durationMins": null,
+  "detail": "Warm Up:<br>1 x (100 FS in Z2 + 100 FS in Z4 + 10 secs rest),<br>1 x (50 FS in Z2 + 150 FS in Z4 + 15 secs rest),<br>1 x (200 FS in Z4 + 20 secs rest).<br>Main Set: Repeat 3 sets of 500:<br>1 x (100 FS in Z2 + 5 secs rest),<br>1 x (100 FS in Z3 + 5 secs rest),<br>1 x (100 FS in Z4 + 5 secs rest),<br>1 x (100 FS in Z5 + 5 secs rest),<br>1 x (100 Pull in Z2 + 5 secs rest).<br><br>Warm Down:<br>1 x (200 Kick in Z2 + 100 FS in Z2 + 5 secs rest),<br>1 x (100 Choice in Z2)."
+ },
+ "w9d5": {
+  "title": "Bike, 1 hr 30 mins",
+  "effort": "Steady/Endurance",
+  "duration": "1 hr 30 mins",
+  "durationMins": 90,
+  "detail": "Ride mostly in Z2."
+ },
+ "w9d6": {
+  "title": "Strength and Conditioning, 15 mins",
+  "effort": "Not specified",
+  "duration": "15 mins",
+  "durationMins": 15,
+  "detail": "Please refer to the video guide in<br>Phil&#x27;s Tips in Week 1.<br><br><a href=\"https://www.youtube.com/watch?v=CWEvEU4-tvg\" target=\"_blank\" style=\"color:var(--accent)\">Watch the strength video</a>"
+ },
+ "w9d8": {
+  "title": "Bike, 2 hrs 2 mins",
+  "effort": "Mod. Hard/Tempo",
+  "duration": "2 hrs 2 mins",
+  "durationMins": 122,
+  "detail": "Warm Up:<br>30 mins in Z2.<br><br>Main Set:<br>4 x (15 mins in Z3 + 3 min recoveries in Z2).<br><br>Warm Down:<br>20 mins in Z2."
+ },
+ "w9d9": {
+  "title": "Run Off the Bike, 30 mins",
+  "effort": "Mod.Hard/Steady",
+  "duration": "30 mins",
+  "durationMins": 30,
+  "detail": "Do 20 mins in Z3. Then settle in to a steady Z2 pace."
+ },
+ "w9d10": {
+  "title": "Run, 1 hr 30 mins",
+  "effort": "Steady/Endurance",
+  "duration": "1 hr 30 mins",
+  "durationMins": 90,
+  "detail": "Steady run in Z1-Z2. This really doesn&#x27;t need to be fast. It&#x27;s supposed to be conversational pace."
+ },
+ "w9d11": {
+  "title": "Open Water Swim, 3000 m/yd",
+  "effort": "Mod. Hard/Tempo",
+  "duration": "3000 m/yd",
+  "durationMins": null,
+  "detail": "Warm Up:<br>1 x (100 FS in Z2 + 5 secs rest),<br>1 x (100 Drill in Z2 + 5 secs rest).<br><br>Main Set:<br>3 x (900 FS in Z3 + 25 sec rests).<br><br>Warm Down:<br>1 x (100 FS in Z2)."
+ },
+ "w10d0": {
+  "title": "Swim, 1900 m/yd",
+  "effort": "Mod.Hard/Tempo",
+  "duration": "1900 m/yd",
+  "durationMins": null,
+  "detail": "Warm Up:<br>1 x (300 FS in Z2 + 30 secs rest),<br>1 x (50 FS in Z2 + 50 FS in Z3).<br><br>Main Set:<br>1 x (1500 FS in Z3 to Z4 + 60 secs rest).<br><br>Warm Down:<br>1 x (100 Choice in Z2)."
+ },
+ "w10d1": {
+  "title": "Strength and Conditioning, 15 mins",
+  "effort": "Not specified",
+  "duration": "15 mins",
+  "durationMins": 15,
+  "detail": "Please refer to the video guide in<br>Phil&#x27;s Tips in Week 1.<br><br><a href=\"https://www.youtube.com/watch?v=CWEvEU4-tvg\" target=\"_blank\" style=\"color:var(--accent)\">Watch the strength video</a>"
+ },
+ "w10d2": {
+  "title": "Bike, 42:30 mins",
+  "effort": "Hard/Threshold",
+  "duration": "42:30 mins",
+  "durationMins": 42,
+  "detail": "Warm Up:<br>10 mins in Z2.<br><br>Main Set:<br>4 mins in low Z4 + 30 secs recovery in Z1,<br>5 mins in low Z4 + 30 secs recovery in Z1,<br>6 mins in low Z4 + 2 mins recovery in Z1,<br>5 mins in low Z4 + 30 secs recovery in Z1, <br>4 mins in low Z4.<br><br>Warm Down:<br>5 mins in Z2."
+ },
+ "w10d3": {
+  "title": "Run Off the Bike, 15 mins",
+  "effort": "Steady/Endurance",
+  "duration": "15 mins",
+  "durationMins": 15,
+  "detail": "Get off your bike and run.<br>All in Z2 today."
+ },
+ "w10d4": {
+  "title": "Swim, 2400 m/yd",
+  "effort": "Not specified",
+  "duration": "2400 m/yd",
+  "durationMins": null,
+  "detail": "Warm Up:<br>1 x (100 FS in Z2 + 100 Pull in Z2 + 5 secs rest),<br>1 x (50 FS in Z2 + 50 FS in Z3 + 10 secs rest),<br>1 x (100 FS in Z2 + 100 Pull in Z4 + 15 secs rest).<br><br>Main Set:<br>1 x (400 FS in Z4 + 30 secs rest),<br>1 x (400 Pull in Z4 + 30 secs rest),<br>2 x (200 FS in Z4 + 15 sec rests),<br>2 x (200 Pull in Z4 + 15 sec rests).<br>Warm Down:<br><br>1 x (100 Pull in Z2 + 100 FS in Z2),<br>1 x (100 Choice in Z2)."
+ },
+ "w10d5": {
+  "title": "Run, 38 mins",
+  "effort": "V. Hard/VO2 Max",
+  "duration": "38 mins",
+  "durationMins": 38,
+  "detail": "Warm Up:<br>15 mins easy jog in Z2.<br><br>Main Set:<br>3 x (3 mins in Z5 + 2 min recoveries in Z2).<br><br>Warm Down:<br>8 mins easy jog in Z2."
+ },
+ "w10d6": {
+  "title": "Strength and Conditioning, 15 mins",
+  "effort": "Not specified",
+  "duration": "15 mins",
+  "durationMins": 15,
+  "detail": "Please refer to the video guide in<br>Phil&#x27;s Tips in Week 1.<br><br><a href=\"https://www.youtube.com/watch?v=CWEvEU4-tvg\" target=\"_blank\" style=\"color:var(--accent)\">Watch the strength video</a>"
+ },
+ "w10d8": {
+  "title": "Bike, 1 hr 46 mins",
+  "effort": "Mod.Hard/Tempo",
+  "duration": "1 hr 46 mins",
+  "durationMins": 106,
+  "detail": "Warm Up:<br>30 mins in Z2.<br><br>Main Set:<br>2 x (20 mins in Z3 to low Z4 + 3 min recoveries in Z2).<br><br>Warm Down:<br>30 mins in Z2."
+ },
+ "w10d9": {
+  "title": "Run Off the Bike, 30 mins",
+  "effort": "Mod.Hard/Steady",
+  "duration": "30 mins",
+  "durationMins": 30,
+  "detail": "Straight after your ride, grab your running shoes and run for 15 minutes all in Z3.<br><br>Then ease down into Z2 for<br>15 minutes."
+ },
+ "w10d10": {
+  "title": "Run, 45 mins",
+  "effort": "Steady/Endurance",
+  "duration": "45 mins",
+  "durationMins": 45,
+  "detail": "Nice and steady today, all in Z2."
+ },
+ "w10d11": {
+  "title": "Open Water Swim, 2800 m/yd",
+  "effort": "Mod.Hard/Tempo",
+  "duration": "2800 m/yd",
+  "durationMins": null,
+  "detail": "Warm Up:<br>1 x (100 FS in Z2 + 5 secs rest),<br>1 x (100 Drill in Z2 + 5 secs rest).<br><br>Main Set:<br>3 x (800 FS in Z3 + 20 sec rests).<br><br>Warm Down:<br>1 x (200 FS in Z2)."
+ },
+ "w11d1": {
+  "title": "Bike, 35 mins",
+  "effort": "Hard/Threshhold",
+  "duration": "35 mins",
+  "durationMins": 35,
+  "detail": "Warm Up:<br>15 mins in Z2.<br><br>Main Set:<br>4 x (3 mins in Z4 + 60 sec recoveries in Z1-2).<br><br>Warm Down:<br>5 mins in Z2."
+ },
+ "w11d2": {
+  "title": "Run, 30 mins",
+  "effort": "Not specified",
+  "duration": "30 mins",
+  "durationMins": 30,
+  "detail": "Warm Up:<br>15 mins easy Z2 jog.<br><br>Main Set:<br>10 mins in low Z4.<br><br>Warm Down:<br>5 mins easy jog in Z2."
+ },
+ "w11d3": {
+  "title": "Swim, 1800 m/yd",
+  "effort": "Hard/Threshhold",
+  "duration": "1800 m/yd",
+  "durationMins": null,
+  "detail": "Warm Up:<br>1 x (100 FS in Z2 + 100 Drill in Z2 + 5 secs rest),<br>2 x (50 Breast in Z2 + 50 Back in Z2 + 5 sec rests).<br><br>Main Set:<br>1 x (100 FS in Z2 + 100 Pull in Z2 + 15 secs rest),<br>1 x (200 FS in Z2 + 200 Pull in Z2 + 15 secs rest),<br>1 x (200 FS in Z2 + 200 Pull in Z2 + 15 secs rest),<br>1 x (100 FS in Z2 + 100 Pull in Z2 + 15 secs rest).<br><br>Warm Down:<br>1 x (200 Choice in Z2)."
+ },
+ "w11d4": {
+  "title": "Run, 30 mins",
+  "effort": "Steady",
+  "duration": "30 mins",
+  "durationMins": 30,
+  "detail": "Nice easy run in Z2, preferably at race venue.<br><br>If your race is on the Saturday, take Friday as a rest day.<br>And replace today&#x27;s run with Friday&#x27;s workouts"
+ },
+ "w11d5": {
+  "title": "Bike, 30 mins",
+  "effort": "Steady",
+  "duration": "30 mins",
+  "durationMins": 30,
+  "detail": "Ride on your race day bike, all in Z2. Preferably on the race route. Just to check your bike is working OK and to get a feel for the route."
+ },
+ "w11d6": {
+  "title": "Open Water Swim, 1500 m/yd",
+  "effort": "Steady/Endurance",
+  "duration": "1500 m/yd",
+  "durationMins": null,
+  "detail": "Easy/steady swim in Z2. Preferably at the race destination. Just to get a feel for the conditions."
+ }
 };
 
 // Extracts the duration in minutes from a session string (e.g., "Ride 50mins" → 50)

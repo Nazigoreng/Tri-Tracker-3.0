@@ -1,4 +1,4 @@
-const CACHE = "tritrack-v1";
+const CACHE = "tritrack-v3";
 const ASSETS = [
   "./",
   "./index.html",
